@@ -135,14 +135,18 @@ export function AdminPage() {
   const [leadStatusDraft, setLeadStatusDraft] = useState<LeadStatus>('novo');
 
   // Link direto do WhatsApp para acionar o cliente a partir do contato selecionado.
-  const leadWhatsappUrl = useMemo(() => {
-    if (!selectedLead) return null;
-    const firstName = selectedLead.fullName.trim().split(/\s+/)[0] || 'tudo bem';
+  const buildLeadWhatsappUrl = useCallback((lead: LeadItem): string | null => {
+    const firstName = lead.fullName.trim().split(/\s+/)[0] || 'tudo bem';
     return buildWhatsappLink(
-      selectedLead.phone,
-      `Olá, ${firstName}! Aqui é a equipe da JC Soluções Financeiras. Recebemos a sua solicitação ${selectedLead.protocol} aqui pelo site. Como podemos ajudar?`,
+      lead.phone,
+      `Olá, ${firstName}! Aqui é a equipe da JC Soluções Financeiras. Recebemos a sua solicitação ${lead.protocol} aqui pelo site. Como podemos ajudar?`,
     );
-  }, [selectedLead]);
+  }, []);
+
+  const leadWhatsappUrl = useMemo(
+    () => (selectedLead ? buildLeadWhatsappUrl(selectedLead) : null),
+    [selectedLead, buildLeadWhatsappUrl],
+  );
   const [leadNotesDraft, setLeadNotesDraft] = useState('');
 
   // Blog CRUD form state
@@ -763,8 +767,23 @@ export function AdminPage() {
                             {lead.approximateValue ? ` · ${lead.approximateValue}` : ''}
                           </div>
                         </div>
-                        <div className="text-xs text-[#071B33]/55 tabular-nums">
-                          {new Date(lead.createdAt).toLocaleDateString('pt-BR')}
+                        <div className="flex items-center gap-3">
+                          <div className="text-xs text-[#071B33]/55 tabular-nums">
+                            {new Date(lead.createdAt).toLocaleDateString('pt-BR')}
+                          </div>
+                          {buildLeadWhatsappUrl(lead) && (
+                            <a
+                              href={buildLeadWhatsappUrl(lead) as string}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Chamar ${lead.fullName} no WhatsApp`}
+                              title="Chamar no WhatsApp"
+                              onClick={(event) => event.stopPropagation()}
+                              className="rounded-full bg-[#25D366] p-2 text-[#071B33] transition-colors hover:bg-[#1fbb59]"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                            </a>
+                          )}
                         </div>
                       </div>
                     ))}
