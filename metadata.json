@@ -1,0 +1,6 @@
+{
+  "name": "JC Soluções Financeiras",
+  "description": "Site institucional, soluções financeiras personalizadas, simulação de atendimento e painel administrativo da JC Soluções Financeiras.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+# Formulários e áreas administrativas não devem ser indexadas.
+Disallow: /admin/
+
+Sitemap: https://www.jcsolucoesfinanceiras.com.br/sitemap.xml

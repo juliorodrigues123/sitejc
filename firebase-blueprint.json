@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account allowlisted for the JC Soluções Financeiras admin workspace.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["name", "email", "role", "createdAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Customer inquiry, simulation, or corporate contact request containing protected PII.",
+      "type": "object",
+      "properties": {
+        "protocol": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "source": { "type": "string", "enum": ["simulacao", "empresas", "contato"] },
+        "fullName": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "cpfCnpj": { "type": "string", "maxLength": 25 },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "solutionType": { "type": "string", "maxLength": 120 },
+        "approximateValue": { "type": "string", "maxLength": 40 },
+        "bestContactTime": { "type": "string", "maxLength": 60 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "lgpdConsent": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["novo", "em_atendimento", "concluido", "arquivado"] },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "protocol",
+        "source",
+        "fullName",
+        "phone",
+        "email",
+        "cpfCnpj",
+        "companyName",
+        "solutionType",
+        "approximateValue",
+        "bestContactTime",
+        "message",
+        "lgpdConsent",
+        "status",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Editable financial service category item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "features": { "type": "array" },
+        "targetProfile": { "type": "string", "maxLength": 300 },
+        "availabilityNote": { "type": "string", "maxLength": 300 },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "features",
+        "targetProfile",
+        "availabilityNote",
+        "isActive",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Financial education blog article.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 3, "maxLength": 180, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 180 },
+        "category": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "content": { "type": "string", "minLength": 20, "maxLength": 20000 },
+        "coverImage": { "type": "string", "maxLength": 400 },
+        "readingTime": { "type": "string", "maxLength": 40 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "slug",
+        "title",
+        "category",
+        "summary",
+        "content",
+        "coverImage",
+        "readingTime",
+        "authorName",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Authorized or provisional client testimonial.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "authorRole": { "type": "string", "maxLength": 120 },
+        "companyOrContext": { "type": "string", "maxLength": 120 },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "isProvisional": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "authorName",
+        "authorRole",
+        "companyOrContext",
+        "quote",
+        "isProvisional",
+        "published",
+        "sortOrder",
+        "createdAt"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public commercial settings and institutional texts document.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["settings", "institutional"] },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["kind", "payload", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Allowlisted admin users for the management panel."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Protected lead submissions from simulation, corporate, and contact forms."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Financial service catalog items."
+    },
+    "/blog_posts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Blog articles and financial education content."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Authorized and provisional testimonials."
+    },
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Singleton documents for site_settings and institutional_content."
+    }
+  }
+}

@@ -1,0 +1,211 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && request.auth.token.email == '202565421l@estudante.ufjf.br';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['name', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'email', 'role', 'createdAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'protocol', 'source', 'fullName', 'phone', 'email',
+          'cpfCnpj', 'companyName', 'solutionType', 'approximateValue',
+          'bestContactTime', 'message', 'lgpdConsent', 'status',
+          'internalNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'protocol', 'source', 'fullName', 'phone', 'email',
+          'cpfCnpj', 'companyName', 'solutionType', 'approximateValue',
+          'bestContactTime', 'message', 'lgpdConsent', 'status',
+          'internalNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.protocol is string && data.protocol.size() >= 4 && data.protocol.size() <= 40 &&
+        data.source in ['simulacao', 'empresas', 'contato'] &&
+        data.fullName is string && data.fullName.size() >= 3 && data.fullName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 30 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.cpfCnpj is string && data.cpfCnpj.size() <= 25 &&
+        data.companyName is string && data.companyName.size() <= 120 &&
+        data.solutionType is string && data.solutionType.size() <= 120 &&
+        data.approximateValue is string && data.approximateValue.size() <= 40 &&
+        data.bestContactTime is string && data.bestContactTime.size() <= 60 &&
+        data.message is string && data.message.size() <= 2000 &&
+        data.lgpdConsent == true &&
+        data.status in ['novo', 'em_atendimento', 'concluido', 'arquivado'] &&
+        data.internalNotes is string && data.internalNotes.size() <= 2000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'description', 'features',
+          'targetProfile', 'availabilityNote', 'isActive', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'description', 'features',
+          'targetProfile', 'availabilityNote', 'isActive', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.category is string && data.category.size() >= 3 && data.category.size() <= 80 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 800 &&
+        data.features is list && data.features.size() <= 8 &&
+        (data.features.size() == 0 || data.features[0] is string) &&
+        data.targetProfile is string && data.targetProfile.size() <= 300 &&
+        data.availabilityNote is string && data.availabilityNote.size() <= 300 &&
+        data.isActive is bool &&
+        data.sortOrder is number &&
+        data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+          'slug', 'title', 'category', 'summary', 'content',
+          'coverImage', 'readingTime', 'authorName', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug', 'title', 'category', 'summary', 'content',
+          'coverImage', 'readingTime', 'authorName', 'published', 'createdAt', 'updatedAt'
+        ]) &&
+        data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 180 &&
+        data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$') &&
+        data.title is string && data.title.size() >= 4 && data.title.size() <= 180 &&
+        data.category is string && data.category.size() >= 3 && data.category.size() <= 80 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 400 &&
+        data.content is string && data.content.size() >= 20 && data.content.size() <= 20000 &&
+        data.coverImage is string && data.coverImage.size() <= 400 &&
+        data.readingTime is string && data.readingTime.size() <= 40 &&
+        data.authorName is string && data.authorName.size() <= 80 &&
+        data.published is bool &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll([
+          'authorName', 'authorRole', 'companyOrContext', 'quote',
+          'isProvisional', 'published', 'sortOrder', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorName', 'authorRole', 'companyOrContext', 'quote',
+          'isProvisional', 'published', 'sortOrder', 'createdAt'
+        ]) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 120 &&
+        data.authorRole is string && data.authorRole.size() <= 120 &&
+        data.companyOrContext is string && data.companyOrContext.size() <= 120 &&
+        data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 800 &&
+        data.isProvisional is bool &&
+        data.published is bool &&
+        data.sortOrder is number &&
+        data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['kind', 'payload', 'updatedAt']) &&
+        data.keys().hasOnly(['kind', 'payload', 'updatedAt']) &&
+        data.kind in ['settings', 'institutional'] &&
+        data.payload is map &&
+        data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(adminId) && isAdmin() && isValidAdminUser(incoming());
+      allow update: if isValidId(adminId) && isAdmin() && isValidAdminUser(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(adminId) && isAdmin() && request.auth.uid != adminId;
+    }
+
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().status == 'novo' &&
+        incoming().internalNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(leadId) &&
+        isAdmin() &&
+        isValidLead(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNotes', 'updatedAt']) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isBootstrappedAdmin();
+      allow create: if isValidId(serviceId) && isAdmin() && isValidService(incoming());
+      allow update: if isValidId(serviceId) && isAdmin() && isValidService(incoming());
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /blog_posts/{postId} {
+      allow get: if isValidId(postId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isBootstrappedAdmin();
+      allow create: if isValidId(postId) && isAdmin() && isValidBlogPost(incoming());
+      allow update: if isValidId(postId) && isAdmin() && isValidBlogPost(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isBootstrappedAdmin();
+      allow create: if isValidId(testimonialId) && isAdmin() && isValidTestimonial(incoming());
+      allow update: if isValidId(testimonialId) && isAdmin() && isValidTestimonial(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    match /site_config/{configId} {
+      allow get: if isValidId(configId) && configId in ['settings', 'institutional'];
+      allow list: if false;
+      allow create: if isValidId(configId) && configId in ['settings', 'institutional'] &&
+        isAdmin() && isValidSiteConfig(incoming());
+      allow update: if isValidId(configId) && configId in ['settings', 'institutional'] &&
+        isAdmin() && isValidSiteConfig(incoming());
+      allow delete: if false;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}
