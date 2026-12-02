@@ -7,6 +7,7 @@ import {
   FileEdit,
   Inbox,
   LogOut,
+  MessageCircle,
   MessageSquareQuote,
   Plus,
   Search,
@@ -37,6 +38,7 @@ import {
   adminSaveTestimonial,
   adminUpdateLead,
 } from '../lib/firestoreApi.ts';
+import { buildWhatsappLink } from '../lib/validation.ts';
 import {
   BLOG_CATEGORIES,
   SERVICE_CATEGORIES,
@@ -131,6 +133,16 @@ export function AdminPage() {
   const [leadSearch, setLeadSearch] = useState('');
   const [selectedLead, setSelectedLead] = useState<LeadItem | null>(null);
   const [leadStatusDraft, setLeadStatusDraft] = useState<LeadStatus>('novo');
+
+  // Link direto do WhatsApp para acionar o cliente a partir do contato selecionado.
+  const leadWhatsappUrl = useMemo(() => {
+    if (!selectedLead) return null;
+    const firstName = selectedLead.fullName.trim().split(/\s+/)[0] || 'tudo bem';
+    return buildWhatsappLink(
+      selectedLead.phone,
+      `Olá, ${firstName}! Aqui é a equipe da JC Soluções Financeiras. Recebemos a sua solicitação ${selectedLead.protocol} aqui pelo site. Como podemos ajudar?`,
+    );
+  }, [selectedLead]);
   const [leadNotesDraft, setLeadNotesDraft] = useState('');
 
   // Blog CRUD form state
@@ -831,6 +843,18 @@ export function AdminPage() {
                         </div>
                       )}
                     </dl>
+
+                    {leadWhatsappUrl && (
+                      <a
+                        href={leadWhatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex w-full items-center justify-center gap-2 rounded-md bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-[#071B33] transition-colors hover:bg-[#1fbb59]"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Chamar no WhatsApp
+                      </a>
+                    )}
 
                     <div className="border-t border-[#071B33]/10 pt-4 space-y-3">
                       <div>
