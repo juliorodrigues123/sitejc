@@ -50,6 +50,7 @@ export function LeadForm({
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [orderMessage, setOrderMessage] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyFailedId, setCopyFailedId] = useState<string | null>(null);
   const [protocolResult, setProtocolResult] = useState<{
     protocol: string;
     message: string;
@@ -75,12 +76,45 @@ export function LeadForm({
   }, [solutionType, services]);
 
   const copyToClipboard = async (value: string, id: string) => {
+    let copied = false;
+
+    // Em contexto seguro (HTTPS/localhost) usamos a API moderna.
     try {
-      await navigator.clipboard.writeText(value);
-      setCopiedId(id);
-      window.setTimeout(() => setCopiedId(null), 2000);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      }
     } catch {
-      // Clipboard indisponível: o texto fica visível para copiar manualmente.
+      copied = false;
+    }
+
+    // Fallback para http://IP-local (celular na rede): textarea + execCommand,
+    // que continua funcionando quando há gesto do usuário (o clique).
+    if (!copied) {
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = value;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.top = '0';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        helper.setSelectionRange(0, value.length);
+        copied = document.execCommand('copy');
+        document.body.removeChild(helper);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
+      setCopiedId(id);
+      setCopyFailedId(null);
+      window.setTimeout(() => setCopiedId(null), 2000);
+    } else {
+      setCopyFailedId(id);
+      window.setTimeout(() => setCopyFailedId(null), 4000);
     }
   };
 
@@ -249,7 +283,7 @@ export function LeadForm({
             </p>
 
             <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-[#14110F]/10 bg-white px-3 py-2">
-              <span className="truncate font-mono text-xs text-[#14110F]">{settings?.pixKey}</span>
+              <span className="truncate select-all font-mono text-xs text-[#14110F]">{settings?.pixKey}</span>
               <button
                 type="button"
                 onClick={() => void copyToClipboard(settings?.pixKey || '', 'pix-key')}
@@ -260,7 +294,7 @@ export function LeadForm({
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
-                {copiedId === 'pix-key' ? 'Copiada' : 'Copiar'}
+                {copiedId === 'pix-key' ? 'Copiada' : copyFailedId === 'pix-key' ? 'Copiar de novo' : 'Copiar'}
               </button>
             </div>
 
@@ -268,7 +302,7 @@ export function LeadForm({
               <span className="text-[10px] font-semibold uppercase tracking-wide text-[#14110F]/55">
                 Pix copia e cola
               </span>
-              <p className="mt-1 break-all font-mono text-[10px] leading-snug text-[#14110F]/80">
+              <p className="mt-1 break-all select-all font-mono text-[10px] leading-snug text-[#14110F]/80">
                 {pixPayload}
               </p>
               <button
@@ -281,7 +315,11 @@ export function LeadForm({
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
-                {copiedId === 'pix-payload' ? 'Copiado' : 'Copiar código'}
+                {copiedId === 'pix-payload'
+                  ? 'Copiado'
+                  : copyFailedId === 'pix-payload'
+                    ? 'Copiar de novo'
+                    : 'Copiar código'}
               </button>
             </div>
 
@@ -295,6 +333,13 @@ export function LeadForm({
                 <MessageCircle className="h-3.5 w-3.5 text-[#F7C331]" />
                 Já paguei — enviar comprovante no WhatsApp
               </a>
+            )}
+
+            {copyFailedId && (
+              <p className="mt-2 text-[10px] font-semibold leading-snug text-[#C1121F]">
+                Não foi possível copiar automaticamente — segure sobre o texto (a chave ou o código) para
+                selecionar e copiar.
+              </p>
             )}
           </div>
         )}
