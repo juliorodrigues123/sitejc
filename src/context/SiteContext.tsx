@@ -139,8 +139,17 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     try {
       setError(null);
       const { api } = await loadFirebaseRuntime();
-      const payload = await withTimeout(api.fetchPublicBootstrap(), BOOTSTRAP_TIMEOUT_MS);
-      setData(payload);
+      const bootstrap = api.fetchPublicBootstrap();
+      // Aplica o payload assim que ele chegar — mesmo depois do timeout de exibição.
+      // Sem isso, conexões lentas (celular na primeira carga) ficariam presas no
+      // conteúdo padrão e perderiam WhatsApp e chave Pix.
+      void bootstrap
+        .then((payload) => {
+          setData(payload);
+          setError(null);
+        })
+        .catch(() => undefined);
+      await withTimeout(bootstrap, BOOTSTRAP_TIMEOUT_MS);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao carregar dados do Firestore.';
       console.warn('[Hamburgueria do Zé] Bootstrap indisponível; mantendo conteúdo padrão.', message);

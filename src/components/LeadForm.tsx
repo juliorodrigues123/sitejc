@@ -48,6 +48,7 @@ export function LeadForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
+  const [orderMessage, setOrderMessage] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [protocolResult, setProtocolResult] = useState<{
     protocol: string;
@@ -150,8 +151,9 @@ export function LeadForm({
       setProtocolResult(res);
 
       // Vai direto para o WhatsApp com o pedido formatado (o botão abaixo cobre
-      // o caso de o navegador bloquear a abertura automática).
-      if (showSimulationFields && settings?.whatsappNumber) {
+      // o caso de o navegador bloquear a abertura automática). A mensagem fica
+      // guardada para o botão funcionar mesmo que as configurações cheguem depois.
+      if (showSimulationFields) {
         const orderLines = [
           '*Pedido pelo site — Hamburgueria do Zé*',
           `Protocolo: ${res.protocol}`,
@@ -162,13 +164,17 @@ export function LeadForm({
           `Melhor horário para contato: ${bestContactTime}`,
         ];
         if (message.trim()) orderLines.push(`Observações: ${message.trim()}`);
-        const url = buildWhatsappLink(settings.whatsappNumber, orderLines.join('\n'));
-        if (url) {
-          setWhatsappUrl(url);
-          try {
-            window.open(url, '_blank', 'noopener,noreferrer');
-          } catch {
-            // Popup bloqueado — o botão "Abrir WhatsApp" na confirmação resolve.
+        const text = orderLines.join('\n');
+        setOrderMessage(text);
+        if (settings?.whatsappNumber) {
+          const url = buildWhatsappLink(settings.whatsappNumber, text);
+          if (url) {
+            setWhatsappUrl(url);
+            try {
+              window.open(url, '_blank', 'noopener,noreferrer');
+            } catch {
+              // Popup bloqueado — o botão "Abrir WhatsApp" na confirmação resolve.
+            }
           }
         }
       }
@@ -184,6 +190,13 @@ export function LeadForm({
   };
 
   if (protocolResult) {
+    // Botão do WhatsApp recalculado a cada render: se as configurações do site
+    // chegarem depois do envio (conexao lenta), o botão aparece sozinho.
+    const effectiveWhatsappUrl =
+      whatsappUrl ??
+      (orderMessage && settings?.whatsappNumber
+        ? buildWhatsappLink(settings.whatsappNumber, orderMessage)
+        : null);
     const pixPayload = settings?.pixKey
       ? buildPixCopiaECola({
           key: settings.pixKey,
@@ -215,9 +228,9 @@ export function LeadForm({
           </span>
         </div>
 
-        {whatsappUrl && (
+        {effectiveWhatsappUrl && (
           <a
-            href={whatsappUrl}
+            href={effectiveWhatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#16A34A] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#15803D]"
@@ -294,6 +307,7 @@ export function LeadForm({
           onClick={() => {
             setProtocolResult(null);
             setWhatsappUrl(null);
+            setOrderMessage(null);
             setCopiedId(null);
             setFullName('');
             setPhone('');
