@@ -160,7 +160,7 @@ export function AdminPage() {
     content: '',
     coverImage: COVER_PRESETS[0].url,
     readingTime: '4 min de leitura',
-    authorName: 'Equipe Editorial JC',
+    authorName: 'Equipe Editorial da Hamburgueria do Zé',
     published: true,
   });
 
@@ -363,7 +363,7 @@ export function AdminPage() {
       content: '',
       coverImage: COVER_PRESETS[0].url,
       readingTime: '4 min de leitura',
-      authorName: 'Equipe Editorial JC',
+      authorName: 'Equipe Editorial da Hamburgueria do Zé',
       published: true,
     });
   };

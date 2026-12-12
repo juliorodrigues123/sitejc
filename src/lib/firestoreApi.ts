@@ -392,7 +392,7 @@ export async function adminSaveBlogPost(
     content: cleanStr(input.content, 20000),
     coverImage: cleanStr(input.coverImage, 400),
     readingTime: cleanStr(input.readingTime, 40) || '4 min de leitura',
-    authorName: cleanStr(input.authorName, 80) || 'Equipe Editorial JC',
+    authorName: cleanStr(input.authorName, 80) || 'Equipe Editorial da Hamburgueria do Zé',
     published: Boolean(input.published),
     createdAt,
     updatedAt: now,

@@ -90,6 +90,41 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
+/** Converte erros do Firebase Auth em mensagens claras em português para o painel. */
+function describeAuthError(err: unknown): string {
+  const code =
+    typeof err === 'object' && err && 'code' in err
+      ? String((err as { code?: unknown }).code ?? '')
+      : '';
+  const message = err instanceof Error ? err.message : '';
+
+  if (message.includes('missing initial state') || code === 'auth/operation-not-supported-in-environment') {
+    return (
+      'O navegador não permitiu guardar a sessão de login. Isso costuma acontecer em janela anônima/privada ou com cookies e armazenamento bloqueados. ' +
+      'Saia do modo anônimo, permita cookies para este site e para firebaseapp.com e tente novamente. Se continuar, use outro navegador (Edge ou Firefox).'
+    );
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'O navegador bloqueou a janela de login. Permita pop-ups (pop-ups/avançados) deste site e clique em "Entrar com Google" novamente.';
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return 'A janela de login foi fechada antes de concluir. Clique em "Entrar com Google" para tentar novamente.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return 'Este domínio não está autorizado no Firebase. Cadastre-o em Configurações do projeto → Authentication → Domínios autorizados.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'O login com Google está desativado neste projeto Firebase. Ative em Authentication → Sign-in method → Google.';
+  }
+  if (code === 'auth/invalid-api-key') {
+    return 'Chave de API do Firebase inválida. Confira o arquivo firebase-applet-config.json.';
+  }
+  return (
+    'Não foi possível concluir o login com o Google. Verifique as permissões de pop-up e de cookies do navegador e tente novamente.' +
+    (code ? ` (Código: ${code})` : '')
+  );
+}
+
 export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -160,7 +195,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
             setIsAuthorizedAdmin(true);
             setAdminUser({
               id: user.uid,
-              name: user.displayName || 'Administrador JC',
+              name: user.displayName || 'Administrador da Hamburgueria do Zé',
               email: user.email || '',
               role: 'admin',
               createdAt: user.metadata.creationTime || new Date().toISOString(),
@@ -192,7 +227,12 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     const { authFunctions, firebase } = await loadFirebaseRuntime();
-    await authFunctions.signInWithPopup(firebase.auth, firebase.googleProvider);
+    try {
+      await authFunctions.signInWithPopup(firebase.auth, firebase.googleProvider);
+    } catch (err) {
+      console.warn('[Hamburgueria do Zé] Falha no login com Google.', err);
+      throw new Error(describeAuthError(err));
+    }
   }, []);
 
   const logoutAdmin = useCallback(async () => {
