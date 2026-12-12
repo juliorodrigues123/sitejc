@@ -1,6 +1,6 @@
 {
-  "name": "JC Soluções Financeiras",
-  "description": "Site institucional, soluções financeiras personalizadas, simulação de atendimento e painel administrativo da JC Soluções Financeiras.",
+  "name": "Hamburgueria do Zé",
+  "description": "Site institucional, soluções financeiras personalizadas, simulação de atendimento e painel administrativo da Hamburgueria do Zé.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

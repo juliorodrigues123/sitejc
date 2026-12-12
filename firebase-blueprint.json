@@ -2,7 +2,7 @@
   "entities": {
     "AdminUser": {
       "title": "AdminUser",
-      "description": "Authorized administrator account allowlisted for the JC Soluções Financeiras admin workspace.",
+      "description": "Authorized administrator account allowlisted for the Hamburgueria do Zé admin workspace.",
       "type": "object",
       "properties": {
         "name": { "type": "string", "minLength": 2, "maxLength": 100 },

@@ -72,7 +72,7 @@ function logPublicReadFallback(
 ): void {
   const message = err instanceof Error ? err.message : String(err);
   console.warn(
-    `[JC Soluções] Falha ao ler ${path} (${operationType}). Usando conteúdo padrão.`,
+    `[Hamburgueria do Zé] Falha ao ler ${path} (${operationType}). Usando conteúdo padrão.`,
     message,
   );
 }
@@ -201,7 +201,7 @@ export async function submitPublicLead(input: {
   lgpdConsent: boolean;
 }): Promise<{ protocol: string; message: string }> {
   const leadId = makeSafeDocId('lead');
-  const protocol = `JC-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Date.now().toString().slice(-4)}`;
+  const protocol = `HZ-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Date.now().toString().slice(-4)}`;
 
   const payload = {
     protocol: cleanStr(protocol, 40),
@@ -230,7 +230,7 @@ export async function submitPublicLead(input: {
 
   return {
     protocol,
-    message: 'Solicitação registrada com sucesso em ambiente seguro.',
+    message: 'Pedido registrado com sucesso em ambiente seguro.',
   };
 }
 
@@ -486,6 +486,7 @@ export async function adminSaveService(
   input: {
     title: string;
     category: ServiceCategory;
+    price: string;
     description: string;
     features: string[];
     targetProfile: string;
@@ -498,12 +499,13 @@ export async function adminSaveService(
   const payload: Omit<ServiceItem, 'id'> = {
     title: cleanStr(input.title, 120),
     category: input.category,
+    price: cleanStr(input.price, 40),
     description: cleanStr(input.description, 800),
     features: input.features.map((f) => cleanStr(f, 200)).filter(Boolean).slice(0, 8),
     targetProfile: cleanStr(input.targetProfile, 300),
     availabilityNote:
       cleanStr(input.availabilityNote, 300) ||
-      'Disponibilidade e condições sujeitas à confirmação pela equipe JC.',
+      'Preços e disponibilidade sujeitos a alteração sem aviso prévio.',
     isActive: Boolean(input.isActive),
     sortOrder: Number.isFinite(input.sortOrder) ? input.sortOrder : 0,
     updatedAt: new Date().toISOString(),
@@ -555,7 +557,7 @@ export async function adminSaveSettings(data: SiteSettings): Promise<SiteSetting
     !isSafeUrl(normalized.linkedinUrl) ||
     !isSafeUrl(normalized.facebookUrl)
   ) {
-    throw new Error('Informe endereços web válidos (ex.: https://jcsolucoesfinanceiras.com.br).');
+    throw new Error('Informe endereços web válidos (ex.: https://hamburgueriadoze.com.br).');
   }
 
   if (normalized.gaMeasurementId && !/^G-[A-Z0-9]{6,16}$/.test(normalized.gaMeasurementId)) {

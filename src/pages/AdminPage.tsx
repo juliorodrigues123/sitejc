@@ -59,7 +59,7 @@ type AdminTab = 'leads' | 'blog' | 'testimonials' | 'services' | 'institutional'
 
 const COVER_PRESETS = [
   {
-    label: 'Editorial Financeiro',
+    label: 'Blog e Novidades',
     url: '/src/assets/images/blog_editorial_finance_1796166565354.jpg',
   },
   {
@@ -139,7 +139,7 @@ export function AdminPage() {
     const firstName = lead.fullName.trim().split(/\s+/)[0] || 'tudo bem';
     return buildWhatsappLink(
       lead.phone,
-      `Olá, ${firstName}! Aqui é a equipe da JC Soluções Financeiras. Recebemos a sua solicitação ${lead.protocol} aqui pelo site. Como podemos ajudar?`,
+      `Olá, ${firstName}! Aqui é a equipe da Hamburgueria do Zé. Recebemos o seu pedido ${lead.protocol} aqui pelo site. Como podemos ajudar?`,
     );
   }, []);
 
@@ -184,10 +184,11 @@ export function AdminPage() {
   const [serviceForm, setServiceForm] = useState({
     title: '',
     category: SERVICE_CATEGORIES[0] as ServiceCategory,
+    price: '',
     description: '',
     featuresText: '',
     targetProfile: '',
-    availabilityNote: 'Disponibilidade e condições sujeitas à confirmação pela equipe JC.',
+    availabilityNote: 'Preços e disponibilidade sujeitos a alteração sem aviso prévio.',
     isActive: true,
     sortOrder: 0,
   });
@@ -263,7 +264,7 @@ export function AdminPage() {
       <>
         <SeoHead
           title="Área Administrativa"
-          description="Painel administrativo protegido por Firebase Authentication da JC Soluções Financeiras."
+          description="Painel administrativo protegido por Firebase Authentication da Hamburgueria do Zé."
         />
         <AdminAuthGate />
       </>
@@ -290,7 +291,7 @@ export function AdminPage() {
       };
       setLeads((prev) => prev.map((l) => (l.id === updatedLead.id ? updatedLead : l)));
       setSelectedLead(updatedLead);
-      showMsg('ok', 'Solicitação atualizada com sucesso.');
+      showMsg('ok', 'Pedido atualizado com sucesso.');
     } catch (err) {
       showMsg('err', formatErrorMessage(err, 'Erro ao atualizar contato.'));
     }
@@ -301,9 +302,9 @@ export function AdminPage() {
       await adminDeleteLead(id);
       setLeads((prev) => prev.filter((l) => l.id !== id));
       if (selectedLead?.id === id) setSelectedLead(null);
-      showMsg('ok', 'Solicitação removida.');
+      showMsg('ok', 'Pedido removido.');
     } catch (err) {
-      showMsg('err', formatErrorMessage(err, 'Não foi possível excluir a solicitação.'));
+      showMsg('err', formatErrorMessage(err, 'Não foi possível excluir o pedido.'));
     }
   };
 
@@ -485,10 +486,11 @@ export function AdminPage() {
     setServiceForm({
       title: '',
       category: SERVICE_CATEGORIES[0],
+      price: '',
       description: '',
       featuresText: '',
       targetProfile: '',
-      availabilityNote: 'Disponibilidade e condições sujeitas à confirmação pela equipe JC.',
+      availabilityNote: 'Preços e disponibilidade sujeitos a alteração sem aviso prévio.',
       isActive: true,
       sortOrder: services.length + 1,
     });
@@ -515,6 +517,7 @@ export function AdminPage() {
       const saved = await adminSaveService(editingServiceId, {
         title: serviceForm.title,
         category: serviceForm.category,
+        price: serviceForm.price,
         description: serviceForm.description,
         features,
         targetProfile: serviceForm.targetProfile,
@@ -612,29 +615,29 @@ export function AdminPage() {
     <>
       <SeoHead
         title="Painel Administrativo"
-        description="Área administrativa autenticada da JC Soluções Financeiras."
+        description="Área administrativa autenticada da Hamburgueria do Zé."
       />
 
       <div className="min-h-[80vh] bg-[#F4F6F8] py-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Top Workspace Header */}
-          <div className="flex flex-col gap-4 rounded-xl border border-[#071B33]/10 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#14110F]/10 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#123B63]">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#C1121F]">
                 Painel Administrativo · Sessão Segura Firebase
               </p>
-              <h1 className="mt-1 font-editorial text-2xl font-semibold text-[#071B33] sm:text-3xl">
-                Gestão JC Soluções Financeiras
+              <h1 className="mt-1 font-editorial text-2xl font-semibold text-[#14110F] sm:text-3xl">
+                Gestão Hamburgueria do Zé
               </h1>
-              <p className="mt-1 text-xs text-[#071B33]/65">
-                Conectado como <strong className="text-[#071B33]">{adminUser.name}</strong> ({adminUser.email})
+              <p className="mt-1 text-xs text-[#14110F]/65">
+                Conectado como <strong className="text-[#14110F]">{adminUser.name}</strong> ({adminUser.email})
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => void logoutAdmin()}
-              className="inline-flex items-center gap-2 self-start rounded-md border border-[#071B33]/20 px-4 py-2 text-xs font-semibold text-[#071B33] hover:bg-[#F4F6F8] sm:self-auto"
+              className="inline-flex items-center gap-2 self-start rounded-md border border-[#14110F]/20 px-4 py-2 text-xs font-semibold text-[#14110F] hover:bg-[#F4F6F8] sm:self-auto"
             >
               <LogOut className="h-4 w-4" />
               Encerrar sessão
@@ -666,8 +669,8 @@ export function AdminPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                     active
-                      ? 'bg-[#071B33] text-white'
-                      : 'border border-[#071B33]/15 bg-white text-[#071B33]/80 hover:border-[#071B33]/40'
+                      ? 'bg-[#14110F] text-white'
+                      : 'border border-[#14110F]/15 bg-white text-[#14110F]/80 hover:border-[#14110F]/40'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -678,21 +681,21 @@ export function AdminPage() {
           </div>
 
           {loadingAdminData && (
-            <p className="mt-6 text-sm text-[#071B33]/65">Carregando registros protegidos...</p>
+            <p className="mt-6 text-sm text-[#14110F]/65">Carregando registros protegidos...</p>
           )}
 
           {/* TAB 1: LEADS CRUD */}
           {activeTab === 'leads' && (
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 lg:col-span-7">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#071B33]/10 pb-4">
-                  <h2 className="font-editorial text-xl font-semibold text-[#071B33]">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#14110F]/10 pb-4">
+                  <h2 className="font-editorial text-xl font-semibold text-[#14110F]">
                     Contatos e Solicitações Recebidas
                   </h2>
                   <button
                     type="button"
                     onClick={handleExportCsv}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#071B33]/20 px-3 py-1.5 text-xs font-semibold text-[#071B33] hover:bg-[#F4F6F8]"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#14110F]/20 px-3 py-1.5 text-xs font-semibold text-[#14110F] hover:bg-[#F4F6F8]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Exportar CSV
@@ -701,19 +704,19 @@ export function AdminPage() {
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#071B33]/45" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#14110F]/45" />
                     <input
                       type="search"
                       value={leadSearch}
                       onChange={(e) => setLeadSearch(e.target.value)}
                       placeholder="Buscar nome, protocolo..."
-                      className="w-full rounded-md border border-[#071B33]/20 py-2 pl-8 pr-3 text-xs text-[#071B33]"
+                      className="w-full rounded-md border border-[#14110F]/20 py-2 pl-8 pr-3 text-xs text-[#14110F]"
                     />
                   </div>
                   <select
                     value={leadStatusFilter}
                     onChange={(e) => setLeadStatusFilter(e.target.value as 'todos' | LeadStatus)}
-                    className="rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   >
                     <option value="todos">Todos os status</option>
                     <option value="novo">Novo</option>
@@ -724,7 +727,7 @@ export function AdminPage() {
                   <select
                     value={leadSourceFilter}
                     onChange={(e) => setLeadSourceFilter(e.target.value as 'todas' | LeadSource)}
-                    className="rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   >
                     <option value="todas">Todas as origens</option>
                     <option value="simulacao">Simulação</option>
@@ -734,11 +737,11 @@ export function AdminPage() {
                 </div>
 
                 {filteredLeads.length === 0 ? (
-                  <div className="py-12 text-center text-sm text-[#071B33]/65">
-                    Nenhuma solicitação recebida corresponde aos filtros selecionados.
+                  <div className="py-12 text-center text-sm text-[#14110F]/65">
+                    Nenhum pedido recebido corresponde aos filtros selecionados.
                   </div>
                 ) : (
-                  <div className="mt-4 divide-y divide-[#071B33]/10">
+                  <div className="mt-4 divide-y divide-[#14110F]/10">
                     {filteredLeads.map((lead) => (
                       <div
                         key={lead.id}
@@ -748,27 +751,27 @@ export function AdminPage() {
                         onClick={() => handleSelectLead(lead)}
                       >
                         <div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#071B33]/60">
-                            <span className="font-mono font-semibold text-[#071B33] tabular-nums">
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#14110F]/60">
+                            <span className="font-mono font-semibold text-[#14110F] tabular-nums">
                               {lead.protocol}
                             </span>
                             <span>·</span>
                             <span>{SOURCE_LABELS[lead.source]}</span>
                             <span>·</span>
-                            <span className="font-semibold text-[#123B63]">
+                            <span className="font-semibold text-[#C1121F]">
                               {STATUS_LABELS[lead.status]}
                             </span>
                           </div>
-                          <div className="mt-1 font-semibold text-sm text-[#071B33]">
+                          <div className="mt-1 font-semibold text-sm text-[#14110F]">
                             {lead.fullName}
                           </div>
-                          <div className="text-xs text-[#071B33]/70">
+                          <div className="text-xs text-[#14110F]/70">
                             {lead.solutionType || 'Atendimento geral'}
                             {lead.approximateValue ? ` · ${lead.approximateValue}` : ''}
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
-                          <div className="text-xs text-[#071B33]/55 tabular-nums">
+                          <div className="text-xs text-[#14110F]/55 tabular-nums">
                             {new Date(lead.createdAt).toLocaleDateString('pt-BR')}
                           </div>
                           {buildLeadWhatsappUrl(lead) && (
@@ -779,7 +782,7 @@ export function AdminPage() {
                               aria-label={`Chamar ${lead.fullName} no WhatsApp`}
                               title="Chamar no WhatsApp"
                               onClick={(event) => event.stopPropagation()}
-                              className="rounded-full bg-[#25D366] p-2 text-[#071B33] transition-colors hover:bg-[#1fbb59]"
+                              className="rounded-full bg-[#25D366] p-2 text-[#14110F] transition-colors hover:bg-[#1fbb59]"
                             >
                               <MessageCircle className="h-3.5 w-3.5" />
                             </a>
@@ -792,26 +795,26 @@ export function AdminPage() {
               </div>
 
               {/* Lead Detail & Management Drawer */}
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 lg:col-span-5">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 lg:col-span-5">
                 {!selectedLead ? (
-                  <div className="py-12 text-center text-sm text-[#071B33]/65">
+                  <div className="py-12 text-center text-sm text-[#14110F]/65">
                     Selecione um contato na lista ao lado para visualizar detalhes confidenciais e atualizar o andamento.
                   </div>
                 ) : (
                   <form onSubmit={handleSaveLead} className="space-y-4">
-                    <div className="flex items-start justify-between gap-4 border-b border-[#071B33]/10 pb-3">
+                    <div className="flex items-start justify-between gap-4 border-b border-[#14110F]/10 pb-3">
                       <div>
-                        <span className="font-mono text-xs text-[#123B63] tabular-nums">
+                        <span className="font-mono text-xs text-[#C1121F] tabular-nums">
                           {selectedLead.protocol}
                         </span>
-                        <h3 className="font-editorial text-xl font-semibold text-[#071B33]">
+                        <h3 className="font-editorial text-xl font-semibold text-[#14110F]">
                           {selectedLead.fullName}
                         </h3>
                       </div>
                       <button
                         type="button"
                         onClick={() => void handleDeleteLead(selectedLead.id)}
-                        aria-label="Excluir solicitação"
+                        aria-label="Excluir pedido"
                         className="rounded-md p-2 text-red-700 hover:bg-red-50"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -820,45 +823,45 @@ export function AdminPage() {
 
                     <dl className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
                       <div>
-                        <dt className="text-[#071B33]/55">Telefone / WhatsApp</dt>
-                        <dd className="font-semibold tabular-nums text-[#071B33]">{selectedLead.phone}</dd>
+                        <dt className="text-[#14110F]/55">Telefone / WhatsApp</dt>
+                        <dd className="font-semibold tabular-nums text-[#14110F]">{selectedLead.phone}</dd>
                       </div>
                       <div>
-                        <dt className="text-[#071B33]/55">E-mail</dt>
-                        <dd className="font-semibold break-all text-[#071B33]">{selectedLead.email}</dd>
+                        <dt className="text-[#14110F]/55">E-mail</dt>
+                        <dd className="font-semibold break-all text-[#14110F]">{selectedLead.email}</dd>
                       </div>
                       {selectedLead.cpfCnpj && (
                         <div>
-                          <dt className="text-[#071B33]/55">CPF / CNPJ</dt>
-                          <dd className="font-mono font-semibold tabular-nums text-[#071B33]">
+                          <dt className="text-[#14110F]/55">CPF / CNPJ</dt>
+                          <dd className="font-mono font-semibold tabular-nums text-[#14110F]">
                             {selectedLead.cpfCnpj}
                           </dd>
                         </div>
                       )}
                       {selectedLead.companyName && (
                         <div>
-                          <dt className="text-[#071B33]/55">Empresa</dt>
-                          <dd className="font-semibold text-[#071B33]">{selectedLead.companyName}</dd>
+                          <dt className="text-[#14110F]/55">Empresa</dt>
+                          <dd className="font-semibold text-[#14110F]">{selectedLead.companyName}</dd>
                         </div>
                       )}
                       <div>
-                        <dt className="text-[#071B33]/55">Solução</dt>
-                        <dd className="font-medium text-[#071B33]">{selectedLead.solutionType || '—'}</dd>
+                        <dt className="text-[#14110F]/55">Solução</dt>
+                        <dd className="font-medium text-[#14110F]">{selectedLead.solutionType || '—'}</dd>
                       </div>
                       <div>
-                        <dt className="text-[#071B33]/55">Valor aproximado</dt>
-                        <dd className="font-mono font-medium tabular-nums text-[#071B33]">
+                        <dt className="text-[#14110F]/55">Valor aproximado</dt>
+                        <dd className="font-mono font-medium tabular-nums text-[#14110F]">
                           {selectedLead.approximateValue || '—'}
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="text-[#071B33]/55">Melhor horário</dt>
-                        <dd className="font-medium text-[#071B33]">{selectedLead.bestContactTime || '—'}</dd>
+                        <dt className="text-[#14110F]/55">Melhor horário</dt>
+                        <dd className="font-medium text-[#14110F]">{selectedLead.bestContactTime || '—'}</dd>
                       </div>
                       {selectedLead.message && (
                         <div className="sm:col-span-2 rounded-md bg-[#F4F6F8] p-3">
-                          <dt className="text-[#071B33]/55 mb-1">Mensagem do cliente</dt>
-                          <dd className="whitespace-pre-line text-[#071B33]/85">{selectedLead.message}</dd>
+                          <dt className="text-[#14110F]/55 mb-1">Mensagem do cliente</dt>
+                          <dd className="whitespace-pre-line text-[#14110F]/85">{selectedLead.message}</dd>
                         </div>
                       )}
                     </dl>
@@ -868,22 +871,22 @@ export function AdminPage() {
                         href={leadWhatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex w-full items-center justify-center gap-2 rounded-md bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-[#071B33] transition-colors hover:bg-[#1fbb59]"
+                        className="flex w-full items-center justify-center gap-2 rounded-md bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-[#14110F] transition-colors hover:bg-[#1fbb59]"
                       >
                         <MessageCircle className="h-4 w-4" />
                         Chamar no WhatsApp
                       </a>
                     )}
 
-                    <div className="border-t border-[#071B33]/10 pt-4 space-y-3">
+                    <div className="border-t border-[#14110F]/10 pt-4 space-y-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[#071B33]">
+                        <label className="block text-xs font-semibold text-[#14110F]">
                           Status do atendimento
                         </label>
                         <select
                           value={leadStatusDraft}
                           onChange={(e) => setLeadStatusDraft(e.target.value as LeadStatus)}
-                          className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                          className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                         >
                           <option value="novo">Novo</option>
                           <option value="em_atendimento">Em atendimento</option>
@@ -892,7 +895,7 @@ export function AdminPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#071B33]">
+                        <label className="block text-xs font-semibold text-[#14110F]">
                           Anotações internas da equipe
                         </label>
                         <textarea
@@ -900,12 +903,12 @@ export function AdminPage() {
                           value={leadNotesDraft}
                           onChange={(e) => setLeadNotesDraft(e.target.value)}
                           placeholder="Registre retornos realizados ou pendências..."
-                          className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                          className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                         />
                       </div>
                       <button
                         type="submit"
-                        className="w-full rounded-md bg-[#071B33] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#123B63]"
+                        className="w-full rounded-md bg-[#14110F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#C1121F]"
                       >
                         Salvar atualização do contato
                       </button>
@@ -919,16 +922,16 @@ export function AdminPage() {
           {/* TAB 2: BLOG CRUD */}
           {activeTab === 'blog' && (
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 lg:col-span-5">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 lg:col-span-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-editorial text-xl font-semibold text-[#071B33]">
+                  <h2 className="font-editorial text-xl font-semibold text-[#14110F]">
                     {editingPostId ? 'Editar Artigo' : 'Publicar Novo Artigo'}
                   </h2>
                   {editingPostId && (
                     <button
                       type="button"
                       onClick={resetPostForm}
-                      className="text-xs font-semibold text-[#123B63] hover:underline"
+                      className="text-xs font-semibold text-[#C1121F] hover:underline"
                     >
                       Novo artigo
                     </button>
@@ -937,35 +940,35 @@ export function AdminPage() {
 
                 <form onSubmit={handleSavePost} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Título *</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Título *</label>
                     <input
                       type="text"
                       required
                       minLength={4}
                       value={postForm.title}
                       onChange={(e) => setPostForm({ ...postForm, title: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-[#071B33]">Slug (URL amigável)</label>
+                      <label className="block text-xs font-semibold text-[#14110F]">Slug (URL amigável)</label>
                       <input
                         type="text"
                         value={postForm.slug}
                         onChange={(e) => setPostForm({ ...postForm, slug: e.target.value })}
                         placeholder="gerado-automaticamente"
-                        className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                        className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#071B33]">Categoria *</label>
+                      <label className="block text-xs font-semibold text-[#14110F]">Categoria *</label>
                       <select
                         value={postForm.category}
                         onChange={(e) =>
                           setPostForm({ ...postForm, category: e.target.value as BlogCategory })
                         }
-                        className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                        className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                       >
                         {BLOG_CATEGORIES.map((c) => (
                           <option key={c} value={c}>
@@ -977,11 +980,11 @@ export function AdminPage() {
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-[#071B33]">Imagem de capa</label>
+                      <label className="block text-xs font-semibold text-[#14110F]">Imagem de capa</label>
                       <select
                         value={postForm.coverImage}
                         onChange={(e) => setPostForm({ ...postForm, coverImage: e.target.value })}
-                        className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                        className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                       >
                         {COVER_PRESETS.map((preset) => (
                           <option key={preset.url} value={preset.url}>
@@ -991,38 +994,38 @@ export function AdminPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#071B33]">Tempo de leitura</label>
+                      <label className="block text-xs font-semibold text-[#14110F]">Tempo de leitura</label>
                       <input
                         type="text"
                         value={postForm.readingTime}
                         onChange={(e) => setPostForm({ ...postForm, readingTime: e.target.value })}
-                        className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                        className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Resumo *</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Resumo *</label>
                     <textarea
                       rows={2}
                       required
                       minLength={10}
                       value={postForm.summary}
                       onChange={(e) => setPostForm({ ...postForm, summary: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Conteúdo completo *</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Conteúdo completo *</label>
                     <textarea
                       rows={6}
                       required
                       minLength={20}
                       value={postForm.content}
                       onChange={(e) => setPostForm({ ...postForm, content: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
-                  <label className="flex items-center gap-2 text-xs font-medium text-[#071B33]">
+                  <label className="flex items-center gap-2 text-xs font-medium text-[#14110F]">
                     <input
                       type="checkbox"
                       checked={postForm.published}
@@ -1032,29 +1035,29 @@ export function AdminPage() {
                   </label>
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#071B33] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#123B63]"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#14110F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#C1121F]"
                   >
-                    <Plus className="h-4 w-4 text-[#D6AD60]" />
+                    <Plus className="h-4 w-4 text-[#F7C331]" />
                     {editingPostId ? 'Salvar alterações do artigo' : 'Criar artigo'}
                   </button>
                 </form>
               </div>
 
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 lg:col-span-7">
-                <h2 className="font-editorial text-xl font-semibold text-[#071B33] mb-4">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 lg:col-span-7">
+                <h2 className="font-editorial text-xl font-semibold text-[#14110F] mb-4">
                   Artigos Cadastrados
                 </h2>
-                <div className="divide-y divide-[#071B33]/10">
+                <div className="divide-y divide-[#14110F]/10">
                   {blogPosts.map((post) => (
                     <div key={post.id} className="flex items-start justify-between gap-4 py-4">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#071B33]/60">
-                          <span className="font-semibold text-[#123B63]">{post.category}</span>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#14110F]/60">
+                          <span className="font-semibold text-[#C1121F]">{post.category}</span>
                           <span>·</span>
                           <span>{post.published ? 'Publicado' : 'Rascunho'}</span>
                         </div>
-                        <h3 className="mt-1 font-semibold text-sm text-[#071B33]">{post.title}</h3>
-                        <p className="mt-1 text-xs text-[#071B33]/70 line-clamp-2">{post.summary}</p>
+                        <h3 className="mt-1 font-semibold text-sm text-[#14110F]">{post.title}</h3>
+                        <p className="mt-1 text-xs text-[#14110F]/70 line-clamp-2">{post.summary}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -1074,7 +1077,7 @@ export function AdminPage() {
                               published: post.published,
                             });
                           }}
-                          className="rounded-md border border-[#071B33]/20 px-3 py-1.5 text-xs font-semibold text-[#071B33] hover:bg-[#F4F6F8]"
+                          className="rounded-md border border-[#14110F]/20 px-3 py-1.5 text-xs font-semibold text-[#14110F] hover:bg-[#F4F6F8]"
                         >
                           Editar
                         </button>
@@ -1097,16 +1100,16 @@ export function AdminPage() {
           {/* TAB 3: TESTIMONIALS CRUD */}
           {activeTab === 'testimonials' && (
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 lg:col-span-5">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 lg:col-span-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-editorial text-xl font-semibold text-[#071B33]">
+                  <h2 className="font-editorial text-xl font-semibold text-[#14110F]">
                     {editingTestimonialId ? 'Editar Depoimento' : 'Cadastrar Depoimento Autorizado'}
                   </h2>
                   {editingTestimonialId && (
                     <button
                       type="button"
                       onClick={resetTestimonialForm}
-                      className="text-xs font-semibold text-[#123B63] hover:underline"
+                      className="text-xs font-semibold text-[#C1121F] hover:underline"
                     >
                       Novo
                     </button>
@@ -1115,7 +1118,7 @@ export function AdminPage() {
 
                 <form onSubmit={handleSaveTestimonial} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Nome do cliente *</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Nome do cliente *</label>
                     <input
                       type="text"
                       required
@@ -1124,34 +1127,34 @@ export function AdminPage() {
                       onChange={(e) =>
                         setTestimonialForm({ ...testimonialForm, authorName: e.target.value })
                       }
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Perfil / Cargo</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Perfil / Cargo</label>
                     <input
                       type="text"
                       value={testimonialForm.authorRole}
                       onChange={(e) =>
                         setTestimonialForm({ ...testimonialForm, authorRole: e.target.value })
                       }
-                      placeholder="Ex.: Empresário / Pessoa Física"
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      placeholder="Ex.: Cliente frequente / Delivery"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Empresa / Contexto</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Empresa / Contexto</label>
                     <input
                       type="text"
                       value={testimonialForm.companyOrContext}
                       onChange={(e) =>
                         setTestimonialForm({ ...testimonialForm, companyOrContext: e.target.value })
                       }
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Depoimento autorizado *</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Depoimento autorizado *</label>
                     <textarea
                       rows={4}
                       required
@@ -1160,11 +1163,11 @@ export function AdminPage() {
                       onChange={(e) =>
                         setTestimonialForm({ ...testimonialForm, quote: e.target.value })
                       }
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="flex items-center gap-2 text-xs text-[#071B33]">
+                    <label className="flex items-center gap-2 text-xs text-[#14110F]">
                       <input
                         type="checkbox"
                         checked={testimonialForm.published}
@@ -1174,7 +1177,7 @@ export function AdminPage() {
                       />
                       Exibir publicamente na página inicial
                     </label>
-                    <label className="flex items-center gap-2 text-xs text-[#071B33]">
+                    <label className="flex items-center gap-2 text-xs text-[#14110F]">
                       <input
                         type="checkbox"
                         checked={testimonialForm.isProvisional}
@@ -1187,27 +1190,27 @@ export function AdminPage() {
                   </div>
                   <button
                     type="submit"
-                    className="w-full rounded-md bg-[#071B33] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#123B63]"
+                    className="w-full rounded-md bg-[#14110F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#C1121F]"
                   >
                     {editingTestimonialId ? 'Salvar depoimento' : 'Adicionar depoimento'}
                   </button>
                 </form>
               </div>
 
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 lg:col-span-7">
-                <h2 className="font-editorial text-xl font-semibold text-[#071B33] mb-4">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 lg:col-span-7">
+                <h2 className="font-editorial text-xl font-semibold text-[#14110F] mb-4">
                   Depoimentos Gerenciados
                 </h2>
-                <div className="divide-y divide-[#071B33]/10">
+                <div className="divide-y divide-[#14110F]/10">
                   {testimonials.map((t) => (
                     <div key={t.id} className="flex items-start justify-between gap-4 py-4">
                       <div>
-                        <div className="text-xs text-[#071B33]/60">
+                        <div className="text-xs text-[#14110F]/60">
                           {t.published ? 'Publicado' : 'Oculto'} ·{' '}
                           {t.isProvisional ? 'Espaço provisório' : 'Autorizado real'}
                         </div>
-                        <div className="mt-1 font-semibold text-sm text-[#071B33]">{t.authorName}</div>
-                        <p className="mt-1 text-xs italic text-[#071B33]/75">“{t.quote}”</p>
+                        <div className="mt-1 font-semibold text-sm text-[#14110F]">{t.authorName}</div>
+                        <p className="mt-1 text-xs italic text-[#14110F]/75">“{t.quote}”</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -1225,7 +1228,7 @@ export function AdminPage() {
                               sortOrder: t.sortOrder,
                             });
                           }}
-                          className="rounded-md border border-[#071B33]/20 px-3 py-1.5 text-xs font-semibold text-[#071B33] hover:bg-[#F4F6F8]"
+                          className="rounded-md border border-[#14110F]/20 px-3 py-1.5 text-xs font-semibold text-[#14110F] hover:bg-[#F4F6F8]"
                         >
                           Editar
                         </button>
@@ -1248,16 +1251,16 @@ export function AdminPage() {
           {/* TAB 4: SERVICES CRUD */}
           {activeTab === 'services' && (
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 lg:col-span-5">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 lg:col-span-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-editorial text-xl font-semibold text-[#071B33]">
+                  <h2 className="font-editorial text-xl font-semibold text-[#14110F]">
                     {editingServiceId ? 'Editar Serviço' : 'Cadastrar Serviço'}
                   </h2>
                   {editingServiceId && (
                     <button
                       type="button"
                       onClick={resetServiceForm}
-                      className="text-xs font-semibold text-[#123B63] hover:underline"
+                      className="text-xs font-semibold text-[#C1121F] hover:underline"
                     >
                       Novo
                     </button>
@@ -1266,24 +1269,24 @@ export function AdminPage() {
 
                 <form onSubmit={handleSaveService} className="space-y-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Nome do serviço *</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Nome do serviço *</label>
                     <input
                       type="text"
                       required
                       minLength={3}
                       value={serviceForm.title}
                       onChange={(e) => setServiceForm({ ...serviceForm, title: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Categoria *</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Categoria *</label>
                     <select
                       value={serviceForm.category}
                       onChange={(e) =>
                         setServiceForm({ ...serviceForm, category: e.target.value as ServiceCategory })
                       }
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     >
                       {SERVICE_CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -1293,48 +1296,59 @@ export function AdminPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Descrição *</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Preço (ex.: R$ 32,90)</label>
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={serviceForm.price}
+                      onChange={(e) => setServiceForm({ ...serviceForm, price: e.target.value })}
+                      placeholder="Deixe vazio se não exibir preço"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#14110F]">Descrição *</label>
                     <textarea
                       rows={3}
                       required
                       minLength={10}
                       value={serviceForm.description}
                       onChange={(e) => setServiceForm({ ...serviceForm, description: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">
+                    <label className="block text-xs font-semibold text-[#14110F]">
                       Principais características (uma por linha, até 8)
                     </label>
                     <textarea
                       rows={3}
                       value={serviceForm.featuresText}
                       onChange={(e) => setServiceForm({ ...serviceForm, featuresText: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Perfil indicado</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Perfil indicado</label>
                     <input
                       type="text"
                       value={serviceForm.targetProfile}
                       onChange={(e) => setServiceForm({ ...serviceForm, targetProfile: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Nota de disponibilidade</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Nota de disponibilidade</label>
                     <input
                       type="text"
                       value={serviceForm.availabilityNote}
                       onChange={(e) =>
                         setServiceForm({ ...serviceForm, availabilityNote: e.target.value })
                       }
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
-                  <label className="flex items-center gap-2 text-xs text-[#071B33]">
+                  <label className="flex items-center gap-2 text-xs text-[#14110F]">
                     <input
                       type="checkbox"
                       checked={serviceForm.isActive}
@@ -1344,26 +1358,29 @@ export function AdminPage() {
                   </label>
                   <button
                     type="submit"
-                    className="w-full rounded-md bg-[#071B33] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#123B63]"
+                    className="w-full rounded-md bg-[#14110F] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#C1121F]"
                   >
                     {editingServiceId ? 'Salvar serviço' : 'Cadastrar serviço'}
                   </button>
                 </form>
               </div>
 
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 lg:col-span-7">
-                <h2 className="font-editorial text-xl font-semibold text-[#071B33] mb-4">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 lg:col-span-7">
+                <h2 className="font-editorial text-xl font-semibold text-[#14110F] mb-4">
                   Serviços Cadastrados
                 </h2>
-                <div className="divide-y divide-[#071B33]/10">
+                <div className="divide-y divide-[#14110F]/10">
                   {services.map((s) => (
                     <div key={s.id} className="flex items-start justify-between gap-4 py-4">
                       <div>
-                        <div className="text-xs text-[#071B33]/60">
+                        <div className="text-xs text-[#14110F]/60">
                           {s.category} · {s.isActive ? 'Ativo' : 'Oculto'}
                         </div>
-                        <div className="mt-1 font-semibold text-sm text-[#071B33]">{s.title}</div>
-                        <p className="mt-1 text-xs text-[#071B33]/70">{s.description}</p>
+                        <div className="mt-1 font-semibold text-sm text-[#14110F]">
+                          {s.title}
+                          {s.price ? <span className="ml-2 text-[#C1121F]">{s.price}</span> : null}
+                        </div>
+                        <p className="mt-1 text-xs text-[#14110F]/70">{s.description}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -1373,6 +1390,7 @@ export function AdminPage() {
                             setServiceForm({
                               title: s.title,
                               category: s.category,
+                              price: s.price ?? '',
                               description: s.description,
                               featuresText: s.features.join('\n'),
                               targetProfile: s.targetProfile,
@@ -1381,7 +1399,7 @@ export function AdminPage() {
                               sortOrder: s.sortOrder,
                             });
                           }}
-                          className="rounded-md border border-[#071B33]/20 px-3 py-1.5 text-xs font-semibold text-[#071B33] hover:bg-[#F4F6F8]"
+                          className="rounded-md border border-[#14110F]/20 px-3 py-1.5 text-xs font-semibold text-[#14110F] hover:bg-[#F4F6F8]"
                         >
                           Editar
                         </button>
@@ -1405,78 +1423,78 @@ export function AdminPage() {
           {activeTab === 'institutional' && instForm && (
             <form
               onSubmit={handleSaveInstitutional}
-              className="mt-6 rounded-xl border border-[#071B33]/10 bg-white p-6 space-y-5"
+              className="mt-6 rounded-xl border border-[#14110F]/10 bg-white p-6 space-y-5"
             >
-              <h2 className="font-editorial text-xl font-semibold text-[#071B33]">
+              <h2 className="font-editorial text-xl font-semibold text-[#14110F]">
                 Textos Institucionais (Início e Quem Somos)
               </h2>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#071B33]">Título Principal (Início)</label>
+                  <label className="block text-xs font-semibold text-[#14110F]">Título Principal (Início)</label>
                   <input
                     type="text"
                     value={instForm.homeHeroTitle}
                     onChange={(e) => setInstForm({ ...instForm, homeHeroTitle: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#071B33]">Título Quem Somos</label>
+                  <label className="block text-xs font-semibold text-[#14110F]">Título Quem Somos</label>
                   <input
                     type="text"
                     value={instForm.aboutTitle}
                     onChange={(e) => setInstForm({ ...instForm, aboutTitle: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-[#071B33]">Subtítulo Principal (Início)</label>
+                  <label className="block text-xs font-semibold text-[#14110F]">Subtítulo Principal (Início)</label>
                   <textarea
                     rows={2}
                     value={instForm.homeHeroSubtitle}
                     onChange={(e) => setInstForm({ ...instForm, homeHeroSubtitle: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-[#071B33]">Apresentação Resumida (Início)</label>
+                  <label className="block text-xs font-semibold text-[#14110F]">Apresentação Resumida (Início)</label>
                   <textarea
                     rows={3}
                     value={instForm.homeAboutDescription}
                     onChange={(e) => setInstForm({ ...instForm, homeAboutDescription: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-[#071B33]">História da Empresa</label>
+                  <label className="block text-xs font-semibold text-[#14110F]">História da Empresa</label>
                   <textarea
                     rows={4}
                     value={instForm.aboutHistory}
                     onChange={(e) => setInstForm({ ...instForm, aboutHistory: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#071B33]">Nossa Missão</label>
+                  <label className="block text-xs font-semibold text-[#14110F]">Nossa Missão</label>
                   <textarea
                     rows={3}
                     value={instForm.aboutMission}
                     onChange={(e) => setInstForm({ ...instForm, aboutMission: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#071B33]">Nossa Visão</label>
+                  <label className="block text-xs font-semibold text-[#14110F]">Nossa Visão</label>
                   <textarea
                     rows={3}
                     value={instForm.aboutVision}
                     onChange={(e) => setInstForm({ ...instForm, aboutVision: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-[#071B33]">
+                  <label className="block text-xs font-semibold text-[#14110F]">
                     Nossos Valores (um por linha)
                   </label>
                   <textarea
@@ -1488,23 +1506,23 @@ export function AdminPage() {
                         aboutValues: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
                       })
                     }
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-[#071B33]">Nosso Compromisso</label>
+                  <label className="block text-xs font-semibold text-[#14110F]">Nosso Compromisso</label>
                   <textarea
                     rows={3}
                     value={instForm.aboutCommitment}
                     onChange={(e) => setInstForm({ ...instForm, aboutCommitment: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="rounded-md bg-[#071B33] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#123B63]"
+                className="rounded-md bg-[#14110F] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#C1121F]"
               >
                 Salvar textos institucionais
               </button>
@@ -1516,15 +1534,15 @@ export function AdminPage() {
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
               <form
                 onSubmit={handleSaveSettings}
-                className="rounded-xl border border-[#071B33]/10 bg-white p-6 space-y-4 lg:col-span-7"
+                className="rounded-xl border border-[#14110F]/10 bg-white p-6 space-y-4 lg:col-span-7"
               >
-                <h2 className="font-editorial text-xl font-semibold text-[#071B33]">
+                <h2 className="font-editorial text-xl font-semibold text-[#14110F]">
                   Informações Comerciais, WhatsApp e SEO
                 </h2>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#071B33]">
+                    <label className="block text-xs font-semibold text-[#14110F]">
                       Domínio / URL oficial do site (para SEO e links canônicos)
                     </label>
                     <input
@@ -1533,32 +1551,32 @@ export function AdminPage() {
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, siteDomain: e.target.value })
                       }
-                      placeholder="https://www.jcsolucoesfinanceiras.com.br"
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      placeholder="https://www.hamburgueriadoze.com.br"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">E-mail comercial</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">E-mail comercial</label>
                     <input
                       type="email"
                       value={settingsForm.commercialEmail}
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, commercialEmail: e.target.value })
                       }
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Telefone</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Telefone</label>
                     <input
                       type="text"
                       value={settingsForm.phone}
                       onChange={(e) => setSettingsForm({ ...settingsForm, phone: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">
+                    <label className="block text-xs font-semibold text-[#14110F]">
                       WhatsApp (somente dígitos com DDD, ex.: 11999999999)
                     </label>
                     <input
@@ -1567,29 +1585,29 @@ export function AdminPage() {
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, whatsappNumber: e.target.value })
                       }
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs tabular-nums text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs tabular-nums text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Horário de atendimento</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Horário de atendimento</label>
                     <input
                       type="text"
                       value={settingsForm.businessHours}
                       onChange={(e) =>
                         setSettingsForm({ ...settingsForm, businessHours: e.target.value })
                       }
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#071B33]">Endereço comercial</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Endereço comercial</label>
                     <input
                       type="text"
                       value={settingsForm.address}
                       onChange={(e) => setSettingsForm({ ...settingsForm, address: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
-                    <label className="mt-2 flex items-center gap-2 text-xs text-[#071B33]">
+                    <label className="mt-2 flex items-center gap-2 text-xs text-[#14110F]">
                       <input
                         type="checkbox"
                         checked={settingsForm.addressConfirmed}
@@ -1601,7 +1619,7 @@ export function AdminPage() {
                     </label>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">Instagram URL</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Instagram URL</label>
                     <input
                       type="text"
                       value={settingsForm.instagramUrl}
@@ -1609,11 +1627,11 @@ export function AdminPage() {
                         setSettingsForm({ ...settingsForm, instagramUrl: e.target.value })
                       }
                       placeholder="https://instagram.com/..."
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">LinkedIn URL</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">LinkedIn URL</label>
                     <input
                       type="text"
                       value={settingsForm.linkedinUrl}
@@ -1621,11 +1639,11 @@ export function AdminPage() {
                         setSettingsForm({ ...settingsForm, linkedinUrl: e.target.value })
                       }
                       placeholder="https://linkedin.com/company/..."
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#071B33]">Facebook URL</label>
+                    <label className="block text-xs font-semibold text-[#14110F]">Facebook URL</label>
                     <input
                       type="text"
                       value={settingsForm.facebookUrl}
@@ -1633,11 +1651,11 @@ export function AdminPage() {
                         setSettingsForm({ ...settingsForm, facebookUrl: e.target.value })
                       }
                       placeholder="https://facebook.com/..."
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">
+                    <label className="block text-xs font-semibold text-[#14110F]">
                       Google Analytics 4 (Measurement ID)
                     </label>
                     <input
@@ -1647,11 +1665,11 @@ export function AdminPage() {
                         setSettingsForm({ ...settingsForm, gaMeasurementId: e.target.value })
                       }
                       placeholder="G-XXXXXXXXXX"
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs font-mono text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs font-mono text-[#14110F]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#071B33]">
+                    <label className="block text-xs font-semibold text-[#14110F]">
                       Google Search Console (Token de verificação)
                     </label>
                     <input
@@ -1661,40 +1679,40 @@ export function AdminPage() {
                         setSettingsForm({ ...settingsForm, searchConsoleToken: e.target.value })
                       }
                       placeholder="código content da meta tag"
-                      className="mt-1 w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs font-mono text-[#071B33]"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs font-mono text-[#14110F]"
                     />
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="rounded-md bg-[#071B33] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#123B63]"
+                  className="rounded-md bg-[#14110F] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#C1121F]"
                 >
                   Salvar informações comerciais
                 </button>
               </form>
 
               {/* Authorized Admins Management */}
-              <div className="rounded-xl border border-[#071B33]/10 bg-white p-6 space-y-5 lg:col-span-5">
+              <div className="rounded-xl border border-[#14110F]/10 bg-white p-6 space-y-5 lg:col-span-5">
                 <div className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-[#123B63]" />
-                  <h2 className="font-editorial text-xl font-semibold text-[#071B33]">
+                  <Users className="h-5 w-5 text-[#C1121F]" />
+                  <h2 className="font-editorial text-xl font-semibold text-[#14110F]">
                     Administradores Autorizados
                   </h2>
                 </div>
 
-                <div className="rounded-md bg-[#F4F6F8] p-3 text-xs text-[#071B33]/80">
-                  <span className="font-semibold text-[#071B33]">Administrador principal:</span>{' '}
+                <div className="rounded-md bg-[#F4F6F8] p-3 text-xs text-[#14110F]/80">
+                  <span className="font-semibold text-[#14110F]">Administrador principal:</span>{' '}
                   {BOOTSTRAPPED_ADMIN_EMAIL}
                 </div>
 
-                <div className="divide-y divide-[#071B33]/10">
+                <div className="divide-y divide-[#14110F]/10">
                   {adminUsers.map((u) => (
                     <div key={u.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
                       <div className="min-w-0">
-                        <div className="font-semibold text-[#071B33]">{u.name}</div>
-                        <div className="text-[#071B33]/65 truncate">{u.email}</div>
-                        <div className="font-mono text-[11px] text-[#071B33]/50 truncate">UID: {u.id}</div>
+                        <div className="font-semibold text-[#14110F]">{u.name}</div>
+                        <div className="text-[#14110F]/65 truncate">{u.email}</div>
+                        <div className="font-mono text-[11px] text-[#14110F]/50 truncate">UID: {u.id}</div>
                       </div>
                       {u.id !== adminUser.id && isBootstrappedAdmin && (
                         <button
@@ -1710,12 +1728,12 @@ export function AdminPage() {
                   ))}
                 </div>
 
-                <form onSubmit={handleCreateAdminUser} className="border-t border-[#071B33]/10 pt-4 space-y-3">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#071B33]">
-                    <UserPlus className="h-4 w-4 text-[#123B63]" />
+                <form onSubmit={handleCreateAdminUser} className="border-t border-[#14110F]/10 pt-4 space-y-3">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#14110F]">
+                    <UserPlus className="h-4 w-4 text-[#C1121F]" />
                     Autorizar novo administrador Google
                   </div>
-                  <p className="text-[11px] leading-relaxed text-[#071B33]/65">
+                  <p className="text-[11px] leading-relaxed text-[#14110F]/65">
                     Peça para o colaborador acessar <strong>/admin</strong> e entrar com o Google. A tela exibirá o código <strong>UID</strong> para você autorizá-lo abaixo.
                   </p>
                   <input
@@ -1724,7 +1742,7 @@ export function AdminPage() {
                     value={newAdmin.uid}
                     onChange={(e) => setNewAdmin({ ...newAdmin, uid: e.target.value })}
                     placeholder="UID do usuário no Firebase Auth"
-                    className="w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs font-mono text-[#071B33]"
+                    className="w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs font-mono text-[#14110F]"
                   />
                   <input
                     type="text"
@@ -1733,7 +1751,7 @@ export function AdminPage() {
                     value={newAdmin.name}
                     onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })}
                     placeholder="Nome completo"
-                    className="w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                   <input
                     type="email"
@@ -1741,11 +1759,11 @@ export function AdminPage() {
                     value={newAdmin.email}
                     onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })}
                     placeholder="E-mail Google do administrador"
-                    className="w-full rounded-md border border-[#071B33]/20 px-3 py-2 text-xs text-[#071B33]"
+                    className="w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
                   />
                   <button
                     type="submit"
-                    className="w-full rounded-md border border-[#071B33]/25 px-4 py-2 text-xs font-semibold text-[#071B33] hover:bg-[#F4F6F8]"
+                    className="w-full rounded-md border border-[#14110F]/25 px-4 py-2 text-xs font-semibold text-[#14110F] hover:bg-[#F4F6F8]"
                   >
                     Autorizar acesso administrativo
                   </button>

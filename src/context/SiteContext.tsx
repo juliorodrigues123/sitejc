@@ -108,7 +108,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       setData(payload);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao carregar dados do Firestore.';
-      console.warn('[JC Soluções] Bootstrap indisponível; mantendo conteúdo padrão.', message);
+      console.warn('[Hamburgueria do Zé] Bootstrap indisponível; mantendo conteúdo padrão.', message);
       setError(message);
       setData((current) => current ?? DEFAULT_PAYLOAD);
     } finally {
@@ -169,7 +169,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
             try {
               await api.seedInitialCmsIfNeeded();
             } catch (err) {
-              console.warn('[JC Soluções] Seed inicial do CMS não concluído.', err);
+              console.warn('[Hamburgueria do Zé] Seed inicial do CMS não concluído.', err);
             }
             await refreshPublicData();
           } else {
@@ -179,7 +179,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
           setAuthReady(true);
         });
       } catch (err) {
-        console.warn('[JC Soluções] Autenticação indisponível.', err);
+        console.warn('[Hamburgueria do Zé] Autenticação indisponível.', err);
         if (!disposed) setAuthReady(true);
       }
     })();

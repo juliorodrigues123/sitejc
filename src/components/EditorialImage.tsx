@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Landmark } from 'lucide-react';
+import { Beef } from 'lucide-react';
 
 interface EditorialImageProps {
   src: string;
@@ -14,19 +14,19 @@ export function EditorialImage({
   alt,
   className = '',
   aspectClassName = 'aspect-[4/3]',
-  fallbackLabel = 'JC Soluções Financeiras',
+  fallbackLabel = 'Hamburgueria do Zé',
 }: EditorialImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (
       <div
-        className={`relative flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#071B33] via-[#123B63] to-[#071B33] text-white ${aspectClassName} ${className}`}
+        className={`relative flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#14110F] via-[#C1121F] to-[#14110F] text-white ${aspectClassName} ${className}`}
         role="img"
         aria-label={alt}
       >
         <div className="flex flex-col items-center gap-3 px-6 text-center">
-          <Landmark className="h-9 w-9 text-[#D6AD60]" strokeWidth={1.5} />
+          <Beef className="h-9 w-9 text-[#F7C331]" strokeWidth={1.5} />
           <span className="font-editorial text-lg font-medium tracking-tight text-white/90">
             {fallbackLabel}
           </span>
@@ -36,7 +36,7 @@ export function EditorialImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#071B33]/5 ${aspectClassName} ${className}`}>
+    <div className={`relative overflow-hidden bg-[#14110F]/5 ${aspectClassName} ${className}`}>
       <img
         src={src}
         alt={alt}

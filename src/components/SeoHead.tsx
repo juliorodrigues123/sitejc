@@ -21,9 +21,9 @@ export function SeoHead({ title, description, schemaJson }: SeoHeadProps) {
   const { settings } = useSite();
 
   useEffect(() => {
-    const fullTitle = title.includes('JC Soluções Financeiras')
+    const fullTitle = title.includes('Hamburgueria do Zé')
       ? title
-      : `${title} · JC Soluções Financeiras`;
+      : `${title} · Hamburgueria do Zé`;
     document.title = fullTitle;
 
     const baseOrigin = settings?.siteDomain

@@ -1,6 +1,6 @@
 # Segurança, Backup e Estabilidade — Rotina do site
 
-Checklist operacional do site da JC Soluções Financeiras (e base para novos clientes).
+Checklist operacional do site da Hamburgueria do Zé (e base para novos clientes).
 Custo de tudo aqui: **R$ 0**.
 
 ---
@@ -22,7 +22,7 @@ chave para consumir sua cota (ou tentar acessar dados).
    https://jcsolucoes.netlify.app/*
    ```
    (adicionar também o domínio próprio quando existir, ex.:
-   `https://www.jcsolucoesfinanceiras.com.br/*`)
+   `https://www.hamburgueriadoze.com.br/*`)
 5. Salvar
 
 **⚠️ Testar imediatamente depois (aba anônima):**
@@ -78,7 +78,7 @@ valor, horário, origem, status, data e consentimento LGPD.
 1. Cadastro em <https://uptimerobot.com> (e-mail + senha)
 2. **Add New Monitor**
    - Monitor Type: **HTTP(s)**
-   - Friendly Name: `JC Soluções - Site`
+   - Friendly Name: `Hamburgueria do Zé - Site`
    - URL: `https://jcsolucoes.netlify.app`
    - Interval: **5 minutes**
 3. Em **Alert Contacts** adicione seu e-mail (e WhatsApp/e-mail do cliente se for
@@ -96,7 +96,7 @@ Sugestão de monitores:
 - [ ] **2FA (verificação em 2 etapas)** ativada no Google (conta admin)
 - [ ] **2FA** no GitHub e no Netlify
 - [ ] Senhas únicas por serviço (gerenciador de senhas recomendado)
-- [ ] Conta admin do site = `juliorodrigues250706@gmail.com` (único admin inicial)
+- [ ] Conta admin do site = `joaozehamburgueria@gmail.com` (único admin inicial)
 - [ ] Para adicionar outro admin: painel → *Comercial, SEO e Equipe* →
       Administradores (não editar regras à mão)
 - [ ] Domínio do Firebase autorizado (Authentication → Authorized domains)

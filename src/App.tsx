@@ -55,8 +55,8 @@ function RouteFallback() {
       aria-live="polite"
     >
       <div className="flex flex-col items-center gap-4">
-        <span className="h-9 w-9 animate-spin rounded-full border-2 border-[#071B33]/15 border-t-[#D6AD60]" />
-        <span className="text-xs font-medium tracking-wide text-[#071B33]/60">
+        <span className="h-9 w-9 animate-spin rounded-full border-2 border-[#14110F]/15 border-t-[#F7C331]" />
+        <span className="text-xs font-medium tracking-wide text-[#14110F]/60">
           Carregando conteúdo…
         </span>
       </div>

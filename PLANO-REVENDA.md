@@ -1,7 +1,7 @@
 # Plano de Revenda — Como criar um novo site para um cliente
 
 Roteiro completo para reutilizar esta base em outros clientes (revenda de sites
-institucionais). O site da **JC Soluções Financeiras** é o caso de demonstração.
+institucionais). O site da **Hamburgueria do Zé** é o caso de demonstração.
 
 ---
 
@@ -46,8 +46,8 @@ git remote set-url origin https://github.com/SEU-USUARIO/nome-do-cliente.git
 
 ### 3.2 Trocar a marca (busca no código)
 O nome antigo aparece em **41 pontos** — procurar e substituir:
-- `JC Soluções Financeiras` → nome do cliente (`src/` inteiro)
-- `jcsolucoesfinanceiras.com.br` → domínio do cliente (`index.html`,
+- `Hamburgueria do Zé` → nome do cliente (`src/` inteiro)
+- `hamburgueriadoze.com.br` → domínio do cliente (`index.html`,
   `public/robots.txt`, `public/sitemap.xml`)
 - `src/lib/defaultData.ts` → `companyName`, mensagem padrão do WhatsApp,
   textos institucionais padrão, FAQ, depoimentos provisórios

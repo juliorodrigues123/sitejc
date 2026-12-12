@@ -29,35 +29,35 @@ export function BlogPage() {
   return (
     <>
       <SeoHead
-        title="Blog e Conteúdos"
-        description="Artigos práticos sobre educação financeira, crédito, organização pessoal, empreendedorismo e planejamento financeiro da JC Soluções Financeiras."
+        title="Blog"
+        description="Novidades do cardápio, bastidores da casa e promoções da Hamburgueria do Zé."
       />
 
-      <section className="bg-[#071B33] py-16 text-white">
+      <section className="bg-[#14110F] py-16 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#D6AD60]">
-            Conhecimento e Educação Financeira
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#F7C331]">
+            Novidades da Casa
           </p>
           <h1 className="mt-3 font-editorial text-4xl font-semibold text-white sm:text-5xl">
-            Blog e Conteúdos
+            Blog
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80">
-            Guias claros e objetivos para apoiar decisões conscientes sobre crédito, organização financeira e gestão empresarial.
+            Novidades do cardápio, bastidores da chapa e promoções — tudo que acontece na Hamburgueria do Zé.
           </p>
         </div>
       </section>
 
       <section className="bg-[#F4F6F8] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 border-b border-[#071B33]/10 pb-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 border-b border-[#14110F]/10 pb-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedCategory('Todas')}
                 className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                   selectedCategory === 'Todas'
-                    ? 'bg-[#071B33] text-white'
-                    : 'bg-white text-[#071B33]/80 border border-[#071B33]/15 hover:border-[#071B33]/40'
+                    ? 'bg-[#14110F] text-white'
+                    : 'bg-white text-[#14110F]/80 border border-[#14110F]/15 hover:border-[#14110F]/40'
                 }`}
               >
                 Todas
@@ -69,8 +69,8 @@ export function BlogPage() {
                   onClick={() => setSelectedCategory(cat)}
                   className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                     selectedCategory === cat
-                      ? 'bg-[#071B33] text-white'
-                      : 'bg-white text-[#071B33]/80 border border-[#071B33]/15 hover:border-[#071B33]/40'
+                      ? 'bg-[#14110F] text-white'
+                      : 'bg-white text-[#14110F]/80 border border-[#14110F]/15 hover:border-[#14110F]/40'
                   }`}
                 >
                   {cat}
@@ -79,22 +79,22 @@ export function BlogPage() {
             </div>
 
             <div className="relative w-full lg:w-72">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#071B33]/45" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#14110F]/45" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar artigos..."
                 aria-label="Buscar artigos"
-                className="w-full rounded-md border border-[#071B33]/20 bg-white py-2 pl-9 pr-3 text-sm text-[#071B33] focus:border-[#123B63] focus:outline-none"
+                className="w-full rounded-md border border-[#14110F]/20 bg-white py-2 pl-9 pr-3 text-sm text-[#14110F] focus:border-[#C1121F] focus:outline-none"
               />
             </div>
           </div>
 
           {filteredPosts.length === 0 ? (
-            <div className="mt-12 rounded-xl border border-[#071B33]/10 bg-white p-12 text-center">
-              <BookOpen className="mx-auto h-8 w-8 text-[#123B63]" />
-              <p className="mt-3 text-sm text-[#071B33]/75">
+            <div className="mt-12 rounded-xl border border-[#14110F]/10 bg-white p-12 text-center">
+              <BookOpen className="mx-auto h-8 w-8 text-[#C1121F]" />
+              <p className="mt-3 text-sm text-[#14110F]/75">
                 Nenhum artigo encontrado para os filtros selecionados.
               </p>
             </div>
@@ -105,7 +105,7 @@ export function BlogPage() {
                   key={post.id}
                   as="article"
                   delay={(index % 2) * 0.07}
-                  className="flex flex-col overflow-hidden rounded-xl border border-[#071B33]/10 bg-white transition-shadow hover:shadow-md"
+                  className="flex flex-col overflow-hidden rounded-xl border border-[#14110F]/10 bg-white transition-shadow hover:shadow-md"
                 >
                   <Link to={`/blog/${post.slug}`} className="block">
                     <EditorialImage
@@ -117,8 +117,8 @@ export function BlogPage() {
                   </Link>
                   <div className="flex flex-1 flex-col justify-between p-7">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#071B33]/60">
-                        <span className="font-semibold text-[#123B63]">{post.category}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#14110F]/60">
+                        <span className="font-semibold text-[#C1121F]">{post.category}</span>
                         <span aria-hidden="true">·</span>
                         <span>{post.readingTime}</span>
                         <span aria-hidden="true">·</span>
@@ -127,17 +127,17 @@ export function BlogPage() {
                         </span>
                       </div>
                       <Link to={`/blog/${post.slug}`} className="block">
-                        <h2 className="mt-3 font-editorial text-2xl font-semibold leading-snug text-[#071B33] hover:text-[#123B63]">
+                        <h2 className="mt-3 font-editorial text-2xl font-semibold leading-snug text-[#14110F] hover:text-[#C1121F]">
                           {post.title}
                         </h2>
                       </Link>
-                      <p className="mt-3 text-sm leading-relaxed text-[#071B33]/75">{post.summary}</p>
+                      <p className="mt-3 text-sm leading-relaxed text-[#14110F]/75">{post.summary}</p>
                     </div>
 
-                    <div className="mt-6 border-t border-[#071B33]/10 pt-4">
+                    <div className="mt-6 border-t border-[#14110F]/10 pt-4">
                       <Link
                         to={`/blog/${post.slug}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#123B63] hover:text-[#071B33]"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C1121F] hover:text-[#14110F]"
                       >
                         Ler artigo completo
                         <ArrowRight className="h-4 w-4" />
@@ -176,7 +176,7 @@ export function BlogPostPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center text-sm text-[#071B33]/70">
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center text-sm text-[#14110F]/70">
         Carregando artigo...
       </div>
     );
@@ -185,13 +185,13 @@ export function BlogPostPage() {
   if (!post) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="font-editorial text-3xl font-semibold text-[#071B33]">Artigo não encontrado</h1>
-        <p className="mt-3 text-sm text-[#071B33]/75">
+        <h1 className="font-editorial text-3xl font-semibold text-[#14110F]">Artigo não encontrado</h1>
+        <p className="mt-3 text-sm text-[#14110F]/75">
           O conteúdo solicitado não está disponível ou foi movido.
         </p>
         <Link
           to="/blog"
-          className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#071B33] px-5 py-2.5 text-sm font-semibold text-white"
+          className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#14110F] px-5 py-2.5 text-sm font-semibold text-white"
         >
           <ArrowLeft className="h-4 w-4" />
           Voltar para o Blog
@@ -219,14 +219,14 @@ export function BlogPostPage() {
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <Link
             to="/blog"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123B63] hover:text-[#071B33]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C1121F] hover:text-[#14110F]"
           >
             <ArrowLeft className="h-4 w-4" />
             Voltar para todos os artigos
           </Link>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-[#071B33]/60">
-            <span className="font-semibold text-[#123B63]">{post.category}</span>
+          <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-[#14110F]/60">
+            <span className="font-semibold text-[#C1121F]">{post.category}</span>
             <span aria-hidden="true">·</span>
             <span>{post.readingTime}</span>
             <span aria-hidden="true">·</span>
@@ -237,13 +237,13 @@ export function BlogPostPage() {
             </span>
           </div>
 
-          <h1 className="mt-4 font-editorial text-3xl font-semibold leading-tight text-[#071B33] sm:text-5xl">
+          <h1 className="mt-4 font-editorial text-3xl font-semibold leading-tight text-[#14110F] sm:text-5xl">
             {post.title}
           </h1>
 
-          <p className="mt-5 text-lg leading-relaxed text-[#071B33]/80">{post.summary}</p>
+          <p className="mt-5 text-lg leading-relaxed text-[#14110F]/80">{post.summary}</p>
 
-          <div className="mt-8 overflow-hidden rounded-xl border border-[#071B33]/10">
+          <div className="mt-8 overflow-hidden rounded-xl border border-[#14110F]/10">
             <EditorialImage
               src={post.coverImage || '/src/assets/images/blog_editorial_finance_1796166565354.jpg'}
               alt={post.title}
@@ -252,7 +252,7 @@ export function BlogPostPage() {
             />
           </div>
 
-          <div className="mt-10 space-y-5 text-base leading-relaxed text-[#071B33]/85">
+          <div className="mt-10 space-y-5 text-base leading-relaxed text-[#14110F]/85">
             {post.content.split(/\n\n+/).map((paragraph, idx) => (
               <p key={idx} className="whitespace-pre-line">
                 {paragraph}
@@ -260,17 +260,17 @@ export function BlogPostPage() {
             ))}
           </div>
 
-          <div className="mt-14 rounded-xl bg-[#071B33] p-8 text-white">
+          <div className="mt-14 rounded-xl bg-[#14110F] p-8 text-white">
             <h2 className="font-editorial text-2xl font-semibold text-white">
               Quer avaliar possibilidades para o seu caso?
             </h2>
             <p className="mt-2 text-sm text-white/80">
-              Envie uma solicitação sem compromisso para conversar com a equipe da JC Soluções Financeiras.
+              Envie um pedido sem compromisso para conversar com a equipe da Hamburgueria do Zé.
             </p>
             <div className="mt-5">
               <Link
                 to="/simule"
-                className="inline-flex items-center gap-2 rounded-md bg-[#D6AD60] px-5 py-2.5 text-sm font-semibold text-[#071B33] hover:bg-[#e1be79]"
+                className="inline-flex items-center gap-2 rounded-md bg-[#F7C331] px-5 py-2.5 text-sm font-semibold text-[#14110F] hover:bg-[#e1be79]"
               >
                 Simule sua Solução
                 <ArrowRight className="h-4 w-4" />

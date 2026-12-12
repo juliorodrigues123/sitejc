@@ -1,6 +1,6 @@
-# JC Soluções Financeiras — Site Institucional
+# Hamburgueria do Zé — Site Institucional
 
-Site institucional completo da **JC Soluções Financeiras**: páginas institucionais,
+Site institucional completo da **Hamburgueria do Zé**: páginas institucionais,
 catálogo de soluções, blog, formulários de captação de leads e painel administrativo
 protegido.
 

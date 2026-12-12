@@ -23,7 +23,7 @@ interface LeadFormProps {
 export function LeadForm({
   source,
   initialSolution = '',
-  submitLabel = 'Enviar minha solicitação',
+  submitLabel = 'Enviar meu pedido',
   showCompanyField = false,
   showDocumentField = true,
   showSimulationFields = true,
@@ -62,8 +62,8 @@ export function LeadForm({
 
     if (websiteUrl.trim().length > 0) {
       setProtocolResult({
-        protocol: `JC-${new Date().getFullYear()}-REF`,
-        message: 'Solicitação recebida com sucesso.',
+        protocol: `HZ-${new Date().getFullYear()}-REF`,
+        message: 'Pedido recebido com sucesso.',
       });
       return;
     }
@@ -113,7 +113,7 @@ export function LeadForm({
         email: email.trim(),
         cpfCnpj: normalizedDoc,
         companyName: showCompanyField ? companyName.trim() : '',
-        solutionType: solutionType || 'Atendimento consultivo geral',
+        solutionType: solutionType || 'Pedido geral',
         approximateValue: showSimulationFields ? approximateValue.trim() : '',
         bestContactTime: showSimulationFields ? bestContactTime : '',
         message: message.trim(),
@@ -124,8 +124,8 @@ export function LeadForm({
     } catch (err) {
       setError(
         err instanceof Error && err.message
-          ? 'Não foi possível enviar sua solicitação no momento. Tente novamente em instantes.'
-          : 'Erro ao enviar solicitação.',
+          ? 'Não foi possível enviar seu pedido no momento. Tente novamente em instantes.'
+          : 'Erro ao enviar pedido.',
       );
     } finally {
       setSubmitting(false);
@@ -134,20 +134,20 @@ export function LeadForm({
 
   if (protocolResult) {
     return (
-      <div className="rounded-xl border border-[#123B63]/20 bg-white p-8 text-center">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-[#123B63]" />
-        <h3 className="mt-4 font-editorial text-2xl font-semibold text-[#071B33]">
-          Solicitação recebida com sucesso
+      <div className="rounded-xl border border-[#C1121F]/20 bg-white p-8 text-center">
+        <CheckCircle2 className="mx-auto h-10 w-10 text-[#C1121F]" />
+        <h3 className="mt-4 font-editorial text-2xl font-semibold text-[#14110F]">
+          Pedido recebido com sucesso
         </h3>
-        <p className="mt-2 text-sm text-[#071B33]/80">{protocolResult.message}</p>
-        <div className="mt-5 inline-block rounded-md border border-[#071B33]/15 bg-[#F4F6F8] px-4 py-2.5">
-          <span className="text-xs text-[#071B33]/60">Protocolo de registro: </span>
-          <span className="font-mono text-sm font-semibold text-[#071B33] tabular-nums">
+        <p className="mt-2 text-sm text-[#14110F]/80">{protocolResult.message}</p>
+        <div className="mt-5 inline-block rounded-md border border-[#14110F]/15 bg-[#F4F6F8] px-4 py-2.5">
+          <span className="text-xs text-[#14110F]/60">Protocolo de registro: </span>
+          <span className="font-mono text-sm font-semibold text-[#14110F] tabular-nums">
             {protocolResult.protocol}
           </span>
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-[#071B33]/65">
-          Nossa equipe analisará sua demanda e retornará pelo canal preferencial informado. Esta solicitação não representa aprovação prévia nem oferta garantida.
+        <p className="mt-4 text-xs leading-relaxed text-[#14110F]/65">
+          Confirmamos o pedido, o valor total e o tempo de preparo pelo canal informado. Nenhum pagamento é feito antes da confirmação da equipe.
         </p>
         <button
           type="button"
@@ -163,9 +163,9 @@ export function LeadForm({
             setLgpdConsent(false);
             formStartedAt.current = Date.now();
           }}
-          className="mt-6 rounded-md border border-[#071B33]/20 px-4 py-2 text-xs font-semibold text-[#071B33] hover:bg-[#F4F6F8]"
+          className="mt-6 rounded-md border border-[#14110F]/20 px-4 py-2 text-xs font-semibold text-[#14110F] hover:bg-[#F4F6F8]"
         >
-          Enviar nova solicitação
+          Enviar novo pedido
         </button>
       </div>
     );
@@ -197,7 +197,7 @@ export function LeadForm({
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label htmlFor={`fullName-${source}`} className="block text-xs font-semibold text-[#071B33]">
+          <label htmlFor={`fullName-${source}`} className="block text-xs font-semibold text-[#14110F]">
             Nome completo *
           </label>
           <input
@@ -207,13 +207,13 @@ export function LeadForm({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Seu nome completo"
-            className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm text-[#071B33] placeholder:text-[#071B33]/40 focus:border-[#123B63] focus:outline-none"
+            className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
           />
         </div>
 
         {showCompanyField && (
           <div className="sm:col-span-2">
-            <label htmlFor={`companyName-${source}`} className="block text-xs font-semibold text-[#071B33]">
+            <label htmlFor={`companyName-${source}`} className="block text-xs font-semibold text-[#14110F]">
               Nome da empresa / Razão social
             </label>
             <input
@@ -222,13 +222,13 @@ export function LeadForm({
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="Empresa Ltda."
-              className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm text-[#071B33] placeholder:text-[#071B33]/40 focus:border-[#123B63] focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
             />
           </div>
         )}
 
         <div>
-          <label htmlFor={`phone-${source}`} className="block text-xs font-semibold text-[#071B33]">
+          <label htmlFor={`phone-${source}`} className="block text-xs font-semibold text-[#14110F]">
             Telefone / WhatsApp *
           </label>
           <input
@@ -238,12 +238,12 @@ export function LeadForm({
             value={phone}
             onChange={(e) => setPhone(formatPhoneBR(e.target.value))}
             placeholder="(00) 00000-0000"
-            className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#071B33] placeholder:text-[#071B33]/40 focus:border-[#123B63] focus:outline-none"
+            className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor={`email-${source}`} className="block text-xs font-semibold text-[#071B33]">
+          <label htmlFor={`email-${source}`} className="block text-xs font-semibold text-[#14110F]">
             E-mail *
           </label>
           <input
@@ -253,13 +253,13 @@ export function LeadForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nome@dominio.com.br"
-            className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm text-[#071B33] placeholder:text-[#071B33]/40 focus:border-[#123B63] focus:outline-none"
+            className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
           />
         </div>
 
         {showDocumentField && (
           <div>
-            <label htmlFor={`cpfCnpj-${source}`} className="block text-xs font-semibold text-[#071B33]">
+            <label htmlFor={`cpfCnpj-${source}`} className="block text-xs font-semibold text-[#14110F]">
               CPF ou CNPJ (opcional — ambiente seguro)
             </label>
             <input
@@ -268,7 +268,7 @@ export function LeadForm({
               value={cpfCnpj}
               onChange={(e) => setCpfCnpj(formatCpfCnpj(e.target.value))}
               placeholder="Somente se desejar agilizar a análise"
-              className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#071B33] placeholder:text-[#071B33]/40 focus:border-[#123B63] focus:outline-none"
+              className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
             />
           </div>
         )}
@@ -276,28 +276,28 @@ export function LeadForm({
         {showSimulationFields && (
           <>
             <div>
-              <label htmlFor={`solutionType-${source}`} className="block text-xs font-semibold text-[#071B33]">
-                Tipo de solução desejada
+              <label htmlFor={`solutionType-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                O que você quer pedir
               </label>
               <select
                 id={`solutionType-${source}`}
                 value={solutionType}
                 onChange={(e) => setSolutionType(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm text-[#071B33] focus:border-[#123B63] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] focus:border-[#C1121F] focus:outline-none"
               >
-                <option value="">Selecione uma solução</option>
+                <option value="">Selecione um item do cardápio</option>
                 {services.map((s) => (
                   <option key={s.id} value={s.title}>
                     {s.title}
                   </option>
                 ))}
-                <option value="Outras soluções financeiras">Outras soluções financeiras</option>
+                <option value="Pedido combinado / outro item">Pedido combinado / outro item</option>
               </select>
             </div>
 
             <div>
-              <label htmlFor={`approxVal-${source}`} className="block text-xs font-semibold text-[#071B33]">
-                Valor aproximado de interesse
+              <label htmlFor={`approxVal-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                Valor estimado do pedido
               </label>
               <input
                 id={`approxVal-${source}`}
@@ -305,19 +305,19 @@ export function LeadForm({
                 value={approximateValue}
                 onChange={(e) => setApproximateValue(formatCurrencyBRL(e.target.value))}
                 placeholder="R$ 0,00"
-                className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#071B33] placeholder:text-[#071B33]/40 focus:border-[#123B63] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
               />
             </div>
 
             <div className={showDocumentField ? '' : 'sm:col-span-2'}>
-              <label htmlFor={`bestTime-${source}`} className="block text-xs font-semibold text-[#071B33]">
+              <label htmlFor={`bestTime-${source}`} className="block text-xs font-semibold text-[#14110F]">
                 Melhor horário para contato
               </label>
               <select
                 id={`bestTime-${source}`}
                 value={bestContactTime}
                 onChange={(e) => setBestContactTime(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm text-[#071B33] focus:border-[#123B63] focus:outline-none"
+                className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] focus:border-[#C1121F] focus:outline-none"
               >
                 <option value="Manhã (09h às 12h)">Manhã (09h às 12h)</option>
                 <option value="Tarde (12h às 18h)">Tarde (12h às 18h)</option>
@@ -329,7 +329,7 @@ export function LeadForm({
         )}
 
         <div className="sm:col-span-2">
-          <label htmlFor={`message-${source}`} className="block text-xs font-semibold text-[#071B33]">
+          <label htmlFor={`message-${source}`} className="block text-xs font-semibold text-[#14110F]">
             Informações adicionais
           </label>
           <textarea
@@ -337,22 +337,22 @@ export function LeadForm({
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Descreva brevemente seu objetivo, prazo desejado ou dúvidas para nossa equipe."
-            className="mt-1.5 w-full rounded-md border border-[#071B33]/20 bg-white px-3.5 py-2.5 text-sm text-[#071B33] placeholder:text-[#071B33]/40 focus:border-[#123B63] focus:outline-none"
+            placeholder="Descreva o que você quer pedir, quantidade, endereço de entrega ou dúvidas para nossa equipe."
+            className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
           />
         </div>
       </div>
 
-      <label className="flex items-start gap-3 rounded-lg border border-[#071B33]/10 bg-[#F4F6F8] p-4 text-xs leading-relaxed text-[#071B33]/80 cursor-pointer">
+      <label className="flex items-start gap-3 rounded-lg border border-[#14110F]/10 bg-[#F4F6F8] p-4 text-xs leading-relaxed text-[#14110F]/80 cursor-pointer">
         <input
           type="checkbox"
           checked={lgpdConsent}
           onChange={(e) => setLgpdConsent(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-[#071B33]/30 text-[#071B33] focus:ring-[#D6AD60]"
+          className="mt-0.5 h-4 w-4 rounded border-[#14110F]/30 text-[#14110F] focus:ring-[#F7C331]"
         />
         <span>
-          Concordo com o tratamento dos meus dados exclusivamente para retorno de atendimento pela JC Soluções Financeiras, nos termos da{' '}
-          <Link to="/privacidade" className="font-semibold text-[#123B63] underline">
+          Concordo com o tratamento dos meus dados exclusivamente para retorno de atendimento pela Hamburgueria do Zé, nos termos da{' '}
+          <Link to="/privacidade" className="font-semibold text-[#C1121F] underline">
             Política de Privacidade (LGPD)
           </Link>
           .
@@ -360,18 +360,18 @@ export function LeadForm({
       </label>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="inline-flex items-center gap-1.5 text-xs text-[#071B33]/60">
-          <Lock className="h-3.5 w-3.5 text-[#123B63]" />
+        <span className="inline-flex items-center gap-1.5 text-xs text-[#14110F]/60">
+          <Lock className="h-3.5 w-3.5 text-[#C1121F]" />
           Envio protegido com validação e registro seguro
         </span>
 
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#071B33] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#123B63] disabled:opacity-60 whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#14110F] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#C1121F] disabled:opacity-60 whitespace-nowrap"
         >
-          <Send className="h-4 w-4 text-[#D6AD60]" />
-          {submitting ? 'Enviando solicitação...' : submitLabel}
+          <Send className="h-4 w-4 text-[#F7C331]" />
+          {submitting ? 'Enviando pedido...' : submitLabel}
         </button>
       </div>
     </form>

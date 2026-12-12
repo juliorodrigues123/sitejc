@@ -1,25 +1,18 @@
 export const SERVICE_CATEGORIES = [
-  'Empréstimos e crédito',
-  'Financiamentos',
-  'Consórcios',
-  'Refinanciamento de veículos',
-  'Refinanciamento imobiliário',
-  'Crédito com garantia',
-  'Portabilidade de crédito',
-  'Planejamento financeiro',
-  'Soluções para empresas',
-  'Outras soluções financeiras',
+  'Hambúrgueres',
+  'Combos',
+  'Porções',
+  'Bebidas',
+  'Sobremesas',
 ] as const;
 
 export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
 
 export const BLOG_CATEGORIES = [
-  'Educação financeira',
-  'Crédito e financiamento',
-  'Organização financeira',
-  'Empreendedorismo',
-  'Planejamento financeiro',
-  'Dicas e novidades',
+  'Cardápio e novidades',
+  'Bastidores da casa',
+  'Dicas e curiosidades',
+  'Promoções',
 ] as const;
 
 export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
@@ -31,6 +24,7 @@ export interface ServiceItem {
   id: string;
   title: string;
   category: ServiceCategory;
+  price: string;
   description: string;
   features: string[];
   targetProfile: string;

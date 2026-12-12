@@ -1,72 +1,68 @@
-import { BarChart3, Briefcase, Building2, Layers, RefreshCw, TrendingUp } from 'lucide-react';
+import { Beer, IceCream, Sandwich, Utensils } from 'lucide-react';
 import { EditorialImage } from '../components/EditorialImage.tsx';
 import { LeadForm } from '../components/LeadForm.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
+import { useSite } from '../context/SiteContext.tsx';
 
 export function BusinessSolutionsPage() {
-  const corporateAreas = [
+  const { services } = useSite();
+  const extras = services.filter(
+    (s) => s.isActive && s.category !== 'Hambúrgueres',
+  );
+
+  const areas = [
     {
-      icon: RefreshCw,
-      title: 'Capital de giro',
-      text: 'Equilíbrio de curto e médio prazo para sustentar estoque, folha e ciclos entre recebimentos e pagamentos.',
+      icon: Sandwich,
+      title: 'Combos',
+      text: 'Hambúrguer + fritas + bebida com desconto. Individual para um e Casal para dividir.',
     },
     {
-      icon: Briefcase,
-      title: 'Crédito empresarial',
-      text: 'Estudo de linhas estruturadas compatíveis com o faturamento, porte e garantias da empresa.',
+      icon: Utensils,
+      title: 'Porções',
+      text: 'Fritas da casa e fritas com cheddar e bacon, feitas para dividir na mesa.',
     },
     {
-      icon: BarChart3,
-      title: 'Planejamento financeiro',
-      text: 'Organização de indicadores de caixa, cronograma de obrigações e previsão de necessidades de capital.',
+      icon: Beer,
+      title: 'Bebidas',
+      text: 'Refrigerantes lata sempre gelados para acompanhar o lanche.',
     },
     {
-      icon: TrendingUp,
-      title: 'Expansão de negócios',
-      text: 'Apoio na estruturação de recursos para novas unidades, equipamentos e modernização operacional.',
-    },
-    {
-      icon: Layers,
-      title: 'Reorganização financeira',
-      text: 'Revisão de passivos onerosos e busca de alternativas para alongamento saudável de compromissos.',
-    },
-    {
-      icon: Building2,
-      title: 'Alternativas para fluxo de caixa',
-      text: 'Análise consultiva para preservar liquidez e dar previsibilidade às decisões da diretoria.',
+      icon: IceCream,
+      title: 'Sobremesas',
+      text: 'Milkshake cremoso de 400ml feito na hora com sorvete de verdade.',
     },
   ];
 
   return (
     <>
       <SeoHead
-        title="Soluções para Empresas"
-        description="Soluções financeiras empresariais da JC: capital de giro, crédito PJ, planejamento financeiro, expansão e reorganização de fluxo de caixa."
+        title="Combos e Porções"
+        description="Combos, porções, bebidas e sobremesas da Hamburgueria do Zé: Combo Individual, Combo Casal, fritas com cheddar e bacon, milkshake e mais — com preços."
       />
 
-      <section className="bg-[#071B33] py-16 text-white">
+      <section className="bg-[#14110F] py-16 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#D6AD60]">
-                Pessoa Jurídica · Soluções para Empresas
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#C1121F]">
+                Combos · Porções · Bebidas
               </p>
-              <h1 className="mt-3 font-editorial text-4xl font-semibold leading-tight text-white sm:text-5xl">
-                Estrutura financeira sólida para o próximo ciclo do seu negócio.
+              <h1 className="mt-3 font-editorial text-4xl uppercase leading-none text-white sm:text-5xl">
+                Para dividir na mesa — ou para não dividir nada.
               </h1>
               <p className="mt-5 text-base leading-relaxed text-white/80">
-                Atendemos empreendedores, pequenas e médias empresas com foco em capital de giro, expansão planejada e equilíbrio de fluxo de caixa — sempre com análise técnica responsável.
+                Combos a partir de R$ 39,90, fritas cobertas de cheddar e bacon e milkshake de 400ml. Monte o pedido do seu jeito e confirme pelo WhatsApp.
               </p>
             </div>
 
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-xl border border-white/15">
+              <div className="overflow-hidden rounded-2xl border border-white/10">
                 <EditorialImage
-                  src="/src/assets/images/corporate_strategy_meeting_1796166565481.jpg"
-                  alt="Reunião estratégica empresarial na JC Soluções Financeiras"
+                  src=""
+                  alt="Porção de fritas com cheddar e bacon"
                   aspectClassName="aspect-[4/3]"
-                  fallbackLabel="Soluções para Empresas"
+                  fallbackLabel="Porções para dividir"
                 />
               </div>
             </div>
@@ -74,51 +70,81 @@ export function BusinessSolutionsPage() {
         </div>
       </section>
 
-      <section className="bg-[#F4F6F8] py-16 sm:py-20">
+      <section className="bg-[#F6F2EA] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {corporateAreas.map((item, index) => {
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {areas.map((item, index) => {
               const Icon = item.icon;
               return (
                 <Reveal
                   key={item.title}
-                  delay={(index % 3) * 0.07}
-                  className="rounded-xl border border-[#071B33]/10 bg-white p-7"
+                  delay={(index % 4) * 0.07}
+                  className="rounded-2xl border border-[#14110F]/10 bg-white p-7"
                 >
-                  <Icon className="h-6 w-6 text-[#123B63]" />
-                  <h2 className="mt-4 font-editorial text-xl font-semibold text-[#071B33]">
+                  <Icon className="h-6 w-6 text-[#C1121F]" />
+                  <h2 className="mt-4 font-editorial text-xl uppercase text-[#14110F]">
                     {item.title}
                   </h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#071B33]/75">{item.text}</p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#14110F]/75">{item.text}</p>
                 </Reveal>
               );
             })}
           </div>
 
-          {/* Dedicated Corporate Lead Form */}
-          <div className="mt-16 grid grid-cols-1 gap-10 rounded-xl border border-[#071B33]/10 bg-white p-6 sm:p-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <span className="text-xs font-semibold uppercase tracking-widest text-[#123B63]">
-                Atendimento Empresarial
-              </span>
-              <h2 className="mt-2 font-editorial text-3xl font-semibold text-[#071B33]">
-                Solicite uma análise para sua empresa
+          {/* Items with price */}
+          {extras.length > 0 && (
+            <div className="mt-14">
+              <h2 className="font-editorial text-3xl uppercase leading-none text-[#14110F] sm:text-4xl">
+                Cardápio de acompanhamentos
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#071B33]/75">
-                Preencha os dados da empresa e o objetivo principal da operação. Nossa equipe avaliará o cenário e retornará pelos canais informados com total sigilo comercial.
+              <div className="mt-6 divide-y divide-[#14110F]/10 border-y-2 border-[#14110F]/15">
+                {extras.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-editorial text-xl uppercase text-[#14110F]">
+                        {item.title}
+                      </span>
+                      <span className="ml-2 text-xs font-bold uppercase tracking-wide text-[#C1121F]">
+                        {item.category}
+                      </span>
+                      <p className="mt-1 text-sm text-[#14110F]/70">{item.description}</p>
+                    </div>
+                    <span className="shrink-0 font-editorial text-2xl tabular-nums text-[#C1121F]">
+                      {item.price || 'Consulte'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Dedicated order form */}
+          <div className="mt-16 grid grid-cols-1 gap-10 rounded-2xl border border-[#14110F]/10 bg-white p-6 sm:p-10 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C1121F]">
+                Faça seu pedido
+              </span>
+              <h2 className="mt-2 font-editorial text-3xl uppercase leading-none text-[#14110F]">
+                Montamos o seu pedido por aqui
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#14110F]/75">
+                Preencha seus dados e o que deseja pedir. Confirmamos o pedido, o valor total e o tempo de preparo pelos canais informados.
               </p>
-              <div className="mt-6 border-t border-[#071B33]/10 pt-5 text-xs leading-relaxed text-[#071B33]/65">
-                A disponibilidade das linhas empresariais depende de análise cadastral, documentação societária e confirmação pela equipe JC.
+              <div className="mt-6 border-t border-[#14110F]/10 pt-5 text-xs leading-relaxed text-[#14110F]/65">
+                Preços e disponibilidade sujeitos a alteração. A confirmação do pedido e da entrega é feita pela equipe da casa.
               </div>
             </div>
 
             <div className="lg:col-span-7">
               <LeadForm
                 source="empresas"
-                initialSolution="Soluções Financeiras para Empresas"
-                submitLabel="Solicitar atendimento empresarial"
-                showCompanyField={true}
-                showDocumentField={true}
+                initialSolution="Pedido de combos e porções"
+                submitLabel="Enviar pedido"
+                showCompanyField={false}
+                showDocumentField={false}
                 showSimulationFields={true}
               />
             </div>
