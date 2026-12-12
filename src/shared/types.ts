@@ -88,6 +88,9 @@ export interface SiteSettings {
   phone: string;
   whatsappNumber: string;
   whatsappDefaultMessage: string;
+  pixKey: string;
+  pixCity: string;
+  pixReceiverName: string;
   businessHours: string;
   address: string;
   addressConfirmed: boolean;

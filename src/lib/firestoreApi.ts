@@ -549,7 +549,20 @@ export async function adminSaveSettings(data: SiteSettings): Promise<SiteSetting
     facebookUrl: normalizeExternalUrl(cleanStr(data.facebookUrl, 300)),
     gaMeasurementId: cleanStr(data.gaMeasurementId, 30).toUpperCase(),
     whatsappNumber: cleanStr(data.whatsappNumber, 30).replace(/\D/g, ''),
+    pixKey: cleanStr(data.pixKey, 100).replace(/\s/g, ''),
+    pixCity: cleanStr(data.pixCity, 20),
+    pixReceiverName: cleanStr(data.pixReceiverName, 40),
   };
+
+  if (normalized.pixKey && !/^[a-zA-Z0-9@.+\-]{8,100}$/.test(normalized.pixKey)) {
+    throw new Error(
+      'Chave Pix inválida. Use um telefone com DDD, e-mail, CPF/CNPJ ou a chave aleatória (sem espaços).',
+    );
+  }
+
+  if (normalized.pixKey && !normalized.pixCity.trim()) {
+    throw new Error('Informe a cidade que aparece no comprovante Pix (ex.: BELO HORIZONTE).');
+  }
 
   if (
     !isSafeUrl(normalized.siteDomain) ||

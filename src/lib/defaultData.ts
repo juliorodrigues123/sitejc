@@ -16,6 +16,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whatsappNumber: '',
   whatsappDefaultMessage:
     'Olá! Gostaria de fazer um pedido na Hamburgueria do Zé.',
+  pixKey: '',
+  pixCity: '',
+  pixReceiverName: '',
   businessHours: 'Terça a domingo, das 18h às 23h30 (editável no painel)',
   address: 'Endereço comercial ainda não confirmado — editável no painel administrativo',
   addressConfirmed: false,

@@ -1589,6 +1589,54 @@ export function AdminPage() {
                     />
                   </div>
                   <div>
+                    <label className="block text-xs font-semibold text-[#14110F]">
+                      Chave Pix (para pagamento do pedido)
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsForm.pixKey}
+                      onChange={(e) =>
+                        setSettingsForm({ ...settingsForm, pixKey: e.target.value })
+                      }
+                      placeholder="Telefone, e-mail, CPF/CNPJ ou chave aleatória"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs text-[#14110F]"
+                    />
+                    <p className="mt-1 text-[10px] leading-snug text-[#14110F]/55">
+                      Enquanto estiver vazio, o site não exibe a opção de pagamento por Pix.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#14110F]">
+                      Nome do recebedor Pix
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsForm.pixReceiverName}
+                      onChange={(e) =>
+                        setSettingsForm({ ...settingsForm, pixReceiverName: e.target.value })
+                      }
+                      placeholder="Como está na conta que recebe (ex.: JOAO A SILVA)"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs uppercase text-[#14110F]"
+                    />
+                    <p className="mt-1 text-[10px] leading-snug text-[#14110F]/55">
+                      Deixe vazio para usar o nome da empresa.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#14110F]">
+                      Cidade no comprovante Pix
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsForm.pixCity}
+                      onChange={(e) =>
+                        setSettingsForm({ ...settingsForm, pixCity: e.target.value })
+                      }
+                      placeholder="Ex.: BELO HORIZONTE"
+                      className="mt-1 w-full rounded-md border border-[#14110F]/20 px-3 py-2 text-xs uppercase text-[#14110F]"
+                    />
+                  </div>
+                  <div>
                     <label className="block text-xs font-semibold text-[#14110F]">Horário de atendimento</label>
                     <input
                       type="text"

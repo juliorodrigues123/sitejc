@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Lock, Send } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Lock, MessageCircle, Send } from 'lucide-react';
 import { useSite } from '../context/SiteContext.tsx';
 import { submitPublicLead } from '../lib/firestoreApi.ts';
+import { buildPixCopiaECola } from '../lib/pix.ts';
 import {
+  buildWhatsappLink,
   formatCpfCnpj,
   formatCurrencyBRL,
   formatPhoneBR,
@@ -28,7 +30,7 @@ export function LeadForm({
   showDocumentField = true,
   showSimulationFields = true,
 }: LeadFormProps) {
-  const { services } = useSite();
+  const { services, settings } = useSite();
   const formStartedAt = useRef<number>(Date.now());
 
   const [fullName, setFullName] = useState('');
@@ -45,16 +47,41 @@ export function LeadForm({
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [protocolResult, setProtocolResult] = useState<{
     protocol: string;
     message: string;
   } | null>(null);
+
+  // Preço fixo do cardápio: vem do item escolhido e não pode ser editado pelo cliente.
+  const selectedService = services.find((s) => s.title === solutionType);
+  const lockedPrice = selectedService?.price?.trim() ?? '';
 
   useEffect(() => {
     if (initialSolution) {
       setSolutionType(initialSolution);
     }
   }, [initialSolution]);
+
+  useEffect(() => {
+    const service = services.find((s) => s.title === solutionType);
+    if (service?.price?.trim()) {
+      setApproximateValue(service.price.trim());
+    } else if (solutionType === '' || solutionType === 'Pedido combinado / outro item') {
+      setApproximateValue('');
+    }
+  }, [solutionType, services]);
+
+  const copyToClipboard = async (value: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      // Clipboard indisponível: o texto fica visível para copiar manualmente.
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,6 +148,30 @@ export function LeadForm({
       });
 
       setProtocolResult(res);
+
+      // Vai direto para o WhatsApp com o pedido formatado (o botão abaixo cobre
+      // o caso de o navegador bloquear a abertura automática).
+      if (showSimulationFields && settings?.whatsappNumber) {
+        const orderLines = [
+          '*Pedido pelo site — Hamburgueria do Zé*',
+          `Protocolo: ${res.protocol}`,
+          `Item: ${solutionType || 'Pedido geral'}`,
+          `Valor: ${approximateValue.trim() || 'A combinar'}`,
+          `Nome: ${fullName.trim()}`,
+          `Telefone: ${phone.trim()}`,
+          `Melhor horário para contato: ${bestContactTime}`,
+        ];
+        if (message.trim()) orderLines.push(`Observações: ${message.trim()}`);
+        const url = buildWhatsappLink(settings.whatsappNumber, orderLines.join('\n'));
+        if (url) {
+          setWhatsappUrl(url);
+          try {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          } catch {
+            // Popup bloqueado — o botão "Abrir WhatsApp" na confirmação resolve.
+          }
+        }
+      }
     } catch (err) {
       setError(
         err instanceof Error && err.message
@@ -133,6 +184,23 @@ export function LeadForm({
   };
 
   if (protocolResult) {
+    const pixPayload = settings?.pixKey
+      ? buildPixCopiaECola({
+          key: settings.pixKey,
+          receiverName: settings.pixReceiverName || settings.companyName || 'Hamburgueria do Zé',
+          city: settings.pixCity,
+          amountDisplay: approximateValue,
+          txid: protocolResult.protocol,
+        })
+      : null;
+    const comprovanteUrl =
+      settings?.whatsappNumber && pixPayload
+        ? buildWhatsappLink(
+            settings.whatsappNumber,
+            `Olá! Paguei o pedido ${protocolResult.protocol} pelo Pix. Vou enviar o comprovante agora.`,
+          )
+        : null;
+
     return (
       <div className="rounded-xl border border-[#C1121F]/20 bg-white p-8 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-[#C1121F]" />
@@ -146,6 +214,78 @@ export function LeadForm({
             {protocolResult.protocol}
           </span>
         </div>
+
+        {whatsappUrl && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#16A34A] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#15803D]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Abrir WhatsApp e enviar o pedido
+          </a>
+        )}
+
+        {pixPayload && (
+          <div className="mt-6 rounded-lg border border-[#14110F]/10 bg-[#F4F6F8] p-4 text-left">
+            <h4 className="text-sm font-semibold text-[#14110F]">Pagamento por Pix</h4>
+            <p className="mt-1 text-xs leading-relaxed text-[#14110F]/70">
+              Pague <strong>{approximateValue.trim() || 'o valor confirmado pela equipe'}</strong> pela
+              chave abaixo. Depois é só enviar o comprovante pelo WhatsApp.
+            </p>
+
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-[#14110F]/10 bg-white px-3 py-2">
+              <span className="truncate font-mono text-xs text-[#14110F]">{settings?.pixKey}</span>
+              <button
+                type="button"
+                onClick={() => void copyToClipboard(settings?.pixKey || '', 'pix-key')}
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#14110F]/15 px-2 py-1 text-[11px] font-semibold text-[#14110F] hover:bg-[#F4F6F8]"
+              >
+                {copiedId === 'pix-key' ? (
+                  <Check className="h-3 w-3 text-green-600" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
+                {copiedId === 'pix-key' ? 'Copiada' : 'Copiar'}
+              </button>
+            </div>
+
+            <div className="mt-2 rounded-md border border-[#14110F]/10 bg-white px-3 py-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#14110F]/55">
+                Pix copia e cola
+              </span>
+              <p className="mt-1 break-all font-mono text-[10px] leading-snug text-[#14110F]/80">
+                {pixPayload}
+              </p>
+              <button
+                type="button"
+                onClick={() => void copyToClipboard(pixPayload, 'pix-payload')}
+                className="mt-2 inline-flex items-center gap-1 rounded-md border border-[#14110F]/15 px-2 py-1 text-[11px] font-semibold text-[#14110F] hover:bg-[#F4F6F8]"
+              >
+                {copiedId === 'pix-payload' ? (
+                  <Check className="h-3 w-3 text-green-600" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
+                {copiedId === 'pix-payload' ? 'Copiado' : 'Copiar código'}
+              </button>
+            </div>
+
+            {comprovanteUrl && (
+              <a
+                href={comprovanteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#14110F] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#C1121F]"
+              >
+                <MessageCircle className="h-3.5 w-3.5 text-[#F7C331]" />
+                Já paguei — enviar comprovante no WhatsApp
+              </a>
+            )}
+          </div>
+        )}
+
         <p className="mt-4 text-xs leading-relaxed text-[#14110F]/65">
           Confirmamos o pedido, o valor total e o tempo de preparo pelo canal informado. Nenhum pagamento é feito antes da confirmação da equipe.
         </p>
@@ -153,6 +293,8 @@ export function LeadForm({
           type="button"
           onClick={() => {
             setProtocolResult(null);
+            setWhatsappUrl(null);
+            setCopiedId(null);
             setFullName('');
             setPhone('');
             setEmail('');
@@ -297,16 +439,34 @@ export function LeadForm({
 
             <div>
               <label htmlFor={`approxVal-${source}`} className="block text-xs font-semibold text-[#14110F]">
-                Valor estimado do pedido
+                {lockedPrice ? 'Valor do pedido (preço fixo do cardápio)' : 'Valor estimado do pedido'}
               </label>
-              <input
-                id={`approxVal-${source}`}
-                type="text"
-                value={approximateValue}
-                onChange={(e) => setApproximateValue(formatCurrencyBRL(e.target.value))}
-                placeholder="R$ 0,00"
-                className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
-              />
+              <div className="relative">
+                <input
+                  id={`approxVal-${source}`}
+                  type="text"
+                  value={approximateValue}
+                  readOnly={Boolean(lockedPrice)}
+                  aria-readonly={Boolean(lockedPrice)}
+                  onChange={(e) =>
+                    lockedPrice ? undefined : setApproximateValue(formatCurrencyBRL(e.target.value))
+                  }
+                  placeholder="R$ 0,00"
+                  className={`mt-1.5 w-full rounded-md border border-[#14110F]/20 px-3.5 py-2.5 text-sm tabular-nums text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none ${
+                    lockedPrice
+                      ? 'cursor-not-allowed bg-[#F4F6F8] font-semibold'
+                      : 'bg-white'
+                  }`}
+                />
+                {lockedPrice && (
+                  <Lock className="pointer-events-none absolute right-3 top-1/2 mt-0.5 h-3.5 w-3.5 -translate-y-1/2 text-[#14110F]/40" />
+                )}
+              </div>
+              {lockedPrice && (
+                <p className="mt-1 text-[10px] leading-snug text-[#14110F]/55">
+                  Valor definido pela casa para este item — não pode ser alterado.
+                </p>
+              )}
             </div>
 
             <div className={showDocumentField ? '' : 'sm:col-span-2'}>
