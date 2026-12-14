@@ -5,4 +5,4 @@ Disallow: /admin
 # Formulários e áreas administrativas não devem ser indexadas.
 Disallow: /admin/
 
-Sitemap: https://www.hamburgueriadoze.com.br/sitemap.xml
+Sitemap: https://hamburgueria-do-ze.pages.dev/sitemap.xml
