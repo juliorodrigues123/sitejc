@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   DEFAULT_BLOG_POSTS,
@@ -7,9 +7,11 @@ import {
   DEFAULT_SITE_SETTINGS,
   DEFAULT_TESTIMONIALS,
 } from '../lib/defaultData.ts';
+import { parseBrlAmount } from '../lib/pix.ts';
 import type {
   AdminUserPublic,
   BlogPost,
+  CartItem,
   InstitutionalContent,
   PublicBootstrapPayload,
   ServiceItem,
@@ -32,6 +34,15 @@ interface SiteContextValue {
   adminUser: AdminUserPublic | null;
   signInWithGoogle: () => Promise<void>;
   logoutAdmin: () => Promise<void>;
+  /** Carrinho de pedido (itens do cardápio com preço fixo). */
+  cart: CartItem[];
+  addToCart: (item: { serviceId: string; title: string; price: string }) => void;
+  setCartQuantity: (serviceId: string, quantity: number) => void;
+  removeFromCart: (serviceId: string) => void;
+  clearCart: () => void;
+  cartCount: number;
+  /** Soma dos itens do carrinho em reais (ex.: 38.9). */
+  cartTotal: number;
 }
 
 /**
@@ -81,6 +92,27 @@ const DEFAULT_PAYLOAD: PublicBootstrapPayload = {
 };
 
 const BOOTSTRAP_TIMEOUT_MS = 8000;
+
+const CART_STORAGE_KEY = 'hz-cart-v1';
+
+/** Recupera o carrinho da sessão atual (navegador); Retorna lista vazia se inválido. */
+function loadStoredCart(): CartItem[] {
+  try {
+    const raw = window.sessionStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is CartItem =>
+        Boolean(item) &&
+        typeof (item as CartItem).serviceId === 'string' &&
+        typeof (item as CartItem).title === 'string' &&
+        Number((item as CartItem).quantity) > 0,
+    );
+  } catch {
+    return [];
+  }
+}
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -134,6 +166,17 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState(false);
   const [adminUser, setAdminUser] = useState<AdminUserPublic | null>(null);
+
+  // Carrinho de pedido: persistido na sessão para não sumir ao navegar ou recarregar.
+  const [cart, setCart] = useState<CartItem[]>(loadStoredCart);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Armazenamento indisponível (modo restrito): o carrinho vive só na memória.
+    }
+  }, [cart]);
 
   const refreshPublicData = useCallback(async () => {
     try {
@@ -249,6 +292,40 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     await authFunctions.signOut(firebase.auth);
   }, []);
 
+  const addToCart = useCallback((item: { serviceId: string; title: string; price: string }) => {
+    setCart((current) => {
+      const existing = current.find((i) => i.serviceId === item.serviceId);
+      if (existing) {
+        return current.map((i) =>
+          i.serviceId === item.serviceId ? { ...i, quantity: Math.min(i.quantity + 1, 99) } : i,
+        );
+      }
+      return [...current, { ...item, quantity: 1 }];
+    });
+  }, []);
+
+  const setCartQuantity = useCallback((serviceId: string, quantity: number) => {
+    setCart((current) =>
+      quantity <= 0
+        ? current.filter((i) => i.serviceId !== serviceId)
+        : current.map((i) =>
+            i.serviceId === serviceId ? { ...i, quantity: Math.min(quantity, 99) } : i,
+          ),
+    );
+  }, []);
+
+  const removeFromCart = useCallback((serviceId: string) => {
+    setCart((current) => current.filter((i) => i.serviceId !== serviceId));
+  }, []);
+
+  const clearCart = useCallback(() => setCart([]), []);
+
+  const cartCount = useMemo(() => cart.reduce((sum, i) => sum + i.quantity, 0), [cart]);
+  const cartTotal = useMemo(
+    () => cart.reduce((sum, i) => sum + (Number(parseBrlAmount(i.price)) || 0) * i.quantity, 0),
+    [cart],
+  );
+
   return (
     <SiteContext.Provider
       value={{
@@ -266,6 +343,13 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         adminUser,
         signInWithGoogle,
         logoutAdmin,
+        cart,
+        addToCart,
+        setCartQuantity,
+        removeFromCart,
+        clearCart,
+        cartCount,
+        cartTotal,
       }}
     >
       {children}

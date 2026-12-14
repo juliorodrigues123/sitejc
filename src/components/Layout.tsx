@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Menu, MessageCircle, ShieldCheck, X } from 'lucide-react';
+import { ChevronDown, Menu, MessageCircle, Minus, Plus, ShoppingCart, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useSite } from '../context/SiteContext.tsx';
 import { buildWhatsappLink } from '../lib/validation.ts';
 
@@ -28,11 +28,20 @@ const SOLUTION_LINKS = [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { settings } = useSite();
+  const {
+    settings,
+    cart,
+    cartCount,
+    cartTotal,
+    setCartQuantity,
+    removeFromCart,
+    clearCart,
+  } = useSite();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const [lgpdBannerDismissed, setLgpdBannerDismissed] = useState(false);
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -51,6 +60,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
     setSolutionsOpen(false);
     setMobileOpen(false);
   }, [location.pathname]);
+
+  // Fecha a gaveta do carrinho ao pressionar Esc.
+  useEffect(() => {
+    if (!cartOpen) return;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setCartOpen(false);
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [cartOpen]);
 
   useEffect(() => {
     if (!solutionsOpen) return;
@@ -399,6 +418,152 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <MessageCircle className="h-4 w-4 text-white" />
           <span className="hidden sm:inline whitespace-nowrap">Falar por WhatsApp</span>
         </button>
+      )}
+
+      {/* Floating Cart Button (mostra só quando há itens no pedido) */}
+      {location.pathname !== '/admin' && cartCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setCartOpen(true)}
+          aria-label={`Abrir carrinho de pedido: ${cartCount} item(ns)`}
+          className="fixed bottom-4 left-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-[#14110F] px-4 text-xs font-bold text-white shadow-lg transition-transform duration-150 hover:scale-[1.02] hover:bg-[#C1121F] focus-visible:outline-2 focus-visible:outline-[#F7C331]"
+        >
+          <ShoppingCart className="h-4 w-4 text-[#F7C331]" />
+          <span className="tabular-nums">
+            {cartCount} {cartCount === 1 ? 'item' : 'itens'}
+          </span>
+          <span className="hidden sm:inline tabular-nums text-white/80">
+            · {cartTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+          </span>
+        </button>
+      )}
+
+      {/* Gaveta do carrinho de pedido */}
+      {cartOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#14110F]/60 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Seu pedido"
+          onClick={() => setCartOpen(false)}
+        >
+          <div
+            className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-editorial text-xl uppercase text-[#14110F]">Seu pedido</h2>
+              <button
+                type="button"
+                onClick={() => setCartOpen(false)}
+                aria-label="Fechar carrinho"
+                className="rounded-full border border-[#14110F]/15 p-1.5 text-[#14110F] hover:bg-[#F4F6F8]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {cartCount === 0 ? (
+              <p className="mt-4 text-sm text-[#14110F]/70">
+                Seu carrinho está vazio. Adicione itens do cardápio para montar o pedido.
+              </p>
+            ) : (
+              <>
+                <ul className="mt-4 divide-y divide-[#14110F]/10">
+                  {cart.map((item) => {
+                    const unit = Number(
+                      (item.price.replace(/\D/g, '') || '0') ,
+                    ) / 100;
+                    const lineTotal = unit * item.quantity;
+                    return (
+                      <li key={item.serviceId} className="py-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-[#14110F]">
+                              {item.title}
+                            </p>
+                            <p className="mt-0.5 text-xs tabular-nums text-[#14110F]/60">
+                              {item.price} cada
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(item.serviceId)}
+                            aria-label={`Remover ${item.title} do pedido`}
+                            className="shrink-0 rounded-full p-1.5 text-[#14110F]/50 hover:bg-[#F4F6F8] hover:text-[#C1121F]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between gap-3">
+                          <div className="inline-flex items-center gap-1 rounded-full border border-[#14110F]/15">
+                            <button
+                              type="button"
+                              onClick={() => setCartQuantity(item.serviceId, item.quantity - 1)}
+                              aria-label={`Diminuir quantidade de ${item.title}`}
+                              className="rounded-full p-1.5 text-[#14110F] hover:bg-[#F4F6F8]"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="min-w-5 text-center text-sm font-semibold tabular-nums text-[#14110F]">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setCartQuantity(item.serviceId, item.quantity + 1)}
+                              aria-label={`Aumentar quantidade de ${item.title}`}
+                              className="rounded-full p-1.5 text-[#14110F] hover:bg-[#F4F6F8]"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                          <span className="text-sm font-bold tabular-nums text-[#C1121F]">
+                            {lineTotal.toLocaleString('pt-BR', {
+                              style: 'currency',
+                              currency: 'BRL',
+                            })}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <div className="mt-4 flex items-center justify-between border-t border-[#14110F]/10 pt-4">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#14110F]/60">
+                    Total
+                  </span>
+                  <span className="font-editorial text-2xl tabular-nums text-[#C1121F]">
+                    {cartTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                  </span>
+                </div>
+                <p className="mt-1 text-[10px] leading-snug text-[#14110F]/55">
+                  Preços fixos do cardápio. O total é confirmado pela equipe antes do pagamento.
+                </p>
+
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={clearCart}
+                    className="text-xs font-semibold text-[#14110F]/60 underline underline-offset-2 hover:text-[#C1121F]"
+                  >
+                    Esvaziar carrinho
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCartOpen(false);
+                      navigate('/simule');
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#14110F] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#C1121F]"
+                  >
+                    Finalizar pedido
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Modal when WhatsApp number is still provisional/unconfigured */}

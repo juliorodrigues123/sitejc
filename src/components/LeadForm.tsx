@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CheckCircle2, Copy, Lock, MessageCircle, Send } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Lock, MessageCircle, Send, X } from 'lucide-react';
 import { useSite } from '../context/SiteContext.tsx';
 import { submitPublicLead } from '../lib/firestoreApi.ts';
-import { buildPixCopiaECola } from '../lib/pix.ts';
+import { buildPixCopiaECola, parseBrlAmount } from '../lib/pix.ts';
 import {
   buildWhatsappLink,
   formatCpfCnpj,
@@ -30,7 +30,7 @@ export function LeadForm({
   showDocumentField = true,
   showSimulationFields = true,
 }: LeadFormProps) {
-  const { services, settings } = useSite();
+  const { services, settings, cart, removeFromCart, clearCart, cartTotal } = useSite();
   const formStartedAt = useRef<number>(Date.now());
 
   const [fullName, setFullName] = useState('');
@@ -40,7 +40,6 @@ export function LeadForm({
   const [companyName, setCompanyName] = useState('');
   const [solutionType, setSolutionType] = useState(initialSolution);
   const [approximateValue, setApproximateValue] = useState('');
-  const [bestContactTime, setBestContactTime] = useState('Manhã (09h às 12h)');
   const [message, setMessage] = useState('');
   const [lgpdConsent, setLgpdConsent] = useState(false);
   const [websiteUrl, setWebsiteUrl] = useState('');
@@ -49,6 +48,9 @@ export function LeadForm({
   const [error, setError] = useState<string | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [orderMessage, setOrderMessage] = useState<string | null>(null);
+  // Valor congelado no envio: a confirmação (WhatsApp/Pix) usa ele, não o estado
+  // do formulário (que pode mudar quando o carrinho é esvaziado após o pedido).
+  const [submittedValue, setSubmittedValue] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyFailedId, setCopyFailedId] = useState<string | null>(null);
   const [protocolResult, setProtocolResult] = useState<{
@@ -59,6 +61,18 @@ export function LeadForm({
   // Preço fixo do cardápio: vem do item escolhido e não pode ser editado pelo cliente.
   const selectedService = services.find((s) => s.title === solutionType);
   const lockedPrice = selectedService?.price?.trim() ?? '';
+
+  // Modo carrinho: pedido com vários itens (ex.: hambúrguer + refrigerante).
+  // Só entra no modo carrinho quando o cliente chegou sem item específico na URL,
+  // assim o "Pedir" de um item só continua abrindo o pedido daquele item.
+  const cartMode = showSimulationFields && cart.length > 0 && !initialSolution;
+  const cartTotalLabel = cartMode
+    ? cartTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    : '';
+  const effectiveValue = cartMode ? cartTotalLabel : approximateValue.trim();
+  const effectiveSolution = cartMode
+    ? cart.map((item) => item.title).join(' + ')
+    : solutionType || 'Pedido geral';
 
   useEffect(() => {
     if (initialSolution) {
@@ -175,28 +189,45 @@ export function LeadForm({
         email: email.trim(),
         cpfCnpj: normalizedDoc,
         companyName: showCompanyField ? companyName.trim() : '',
-        solutionType: solutionType || 'Pedido geral',
-        approximateValue: showSimulationFields ? approximateValue.trim() : '',
-        bestContactTime: showSimulationFields ? bestContactTime : '',
+        solutionType: effectiveSolution,
+        approximateValue: showSimulationFields ? effectiveValue : '',
         message: message.trim(),
         lgpdConsent: true,
       });
 
       setProtocolResult(res);
+      setSubmittedValue(showSimulationFields ? effectiveValue : '');
 
       // Vai direto para o WhatsApp com o pedido formatado (o botão abaixo cobre
       // o caso de o navegador bloquear a abertura automática). A mensagem fica
       // guardada para o botão funcionar mesmo que as configurações cheguem depois.
       if (showSimulationFields) {
-        const orderLines = [
-          '*Pedido pelo site — Hamburgueria do Zé*',
-          `Protocolo: ${res.protocol}`,
-          `Item: ${solutionType || 'Pedido geral'}`,
-          `Valor: ${approximateValue.trim() || 'A combinar'}`,
-          `Nome: ${fullName.trim()}`,
-          `Telefone: ${phone.trim()}`,
-          `Melhor horário para contato: ${bestContactTime}`,
-        ];
+        const itemLines = cart.map(
+          (item) =>
+            `• ${item.quantity}x ${item.title} — R$ ${(
+              (Number(parseBrlAmount(item.price)) || 0) * item.quantity
+            )
+              .toFixed(2)
+              .replace('.', ',')}`,
+        );
+        const orderLines = cartMode
+          ? [
+              '*Pedido pelo site — Hamburgueria do Zé*',
+              `Protocolo: ${res.protocol}`,
+              'Pedido:',
+              ...itemLines,
+              `Total: ${effectiveValue}`,
+              `Nome: ${fullName.trim()}`,
+              `Telefone: ${phone.trim()}`,
+            ]
+          : [
+              '*Pedido pelo site — Hamburgueria do Zé*',
+              `Protocolo: ${res.protocol}`,
+              `Item: ${solutionType || 'Pedido geral'}`,
+              `Valor: ${effectiveValue || 'A combinar'}`,
+              `Nome: ${fullName.trim()}`,
+              `Telefone: ${phone.trim()}`,
+            ];
         if (message.trim()) orderLines.push(`Observações: ${message.trim()}`);
         const text = orderLines.join('\n');
         setOrderMessage(text);
@@ -211,6 +242,8 @@ export function LeadForm({
             }
           }
         }
+        // Pedido enviado: o carrinho foi para o WhatsApp e ao painel — esvaziar.
+        if (cartMode) clearCart();
       }
     } catch (err) {
       setError(
@@ -236,7 +269,7 @@ export function LeadForm({
           key: settings.pixKey,
           receiverName: settings.pixReceiverName || settings.companyName || 'Hamburgueria do Zé',
           city: settings.pixCity,
-          amountDisplay: approximateValue,
+          amountDisplay: submittedValue,
           txid: protocolResult.protocol,
         })
       : null;
@@ -278,7 +311,7 @@ export function LeadForm({
           <div className="mt-6 rounded-lg border border-[#14110F]/10 bg-[#F4F6F8] p-4 text-left">
             <h4 className="text-sm font-semibold text-[#14110F]">Pagamento por Pix</h4>
             <p className="mt-1 text-xs leading-relaxed text-[#14110F]/70">
-              Pague <strong>{approximateValue.trim() || 'o valor confirmado pela equipe'}</strong> pela
+              Pague <strong>{submittedValue || 'o valor confirmado pela equipe'}</strong> pela
               chave abaixo. Depois é só enviar o comprovante pelo WhatsApp.
             </p>
 
@@ -353,6 +386,7 @@ export function LeadForm({
             setProtocolResult(null);
             setWhatsappUrl(null);
             setOrderMessage(null);
+            setSubmittedValue('');
             setCopiedId(null);
             setFullName('');
             setPhone('');
@@ -476,73 +510,115 @@ export function LeadForm({
 
         {showSimulationFields && (
           <>
-            <div>
-              <label htmlFor={`solutionType-${source}`} className="block text-xs font-semibold text-[#14110F]">
-                O que você quer pedir
-              </label>
-              <select
-                id={`solutionType-${source}`}
-                value={solutionType}
-                onChange={(e) => setSolutionType(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] focus:border-[#C1121F] focus:outline-none"
-              >
-                <option value="">Selecione um item do cardápio</option>
-                {services.map((s) => (
-                  <option key={s.id} value={s.title}>
-                    {s.title}
-                  </option>
-                ))}
-                <option value="Pedido combinado / outro item">Pedido combinado / outro item</option>
-              </select>
-            </div>
+            {cartMode ? (
+              <div className="sm:col-span-2 rounded-lg border border-[#14110F]/10 bg-[#F4F6F8] p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#14110F]/70">
+                    Itens do pedido
+                  </p>
+                  <Link
+                    to="/solucoes"
+                    className="text-xs font-semibold text-[#C1121F] underline underline-offset-2"
+                  >
+                    Voltar ao cardápio
+                  </Link>
+                </div>
+                <ul className="mt-3 space-y-2">
+                  {cart.map((item) => (
+                    <li
+                      key={item.serviceId}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span className="min-w-0 text-[#14110F]">
+                        <span className="font-semibold tabular-nums">{item.quantity}x</span>{' '}
+                        {item.title}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        <span className="tabular-nums text-[#14110F]/70">{item.price}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(item.serviceId)}
+                          aria-label={`Remover ${item.title} do pedido`}
+                          className="rounded-full p-1 text-[#14110F]/50 hover:text-[#C1121F]"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 flex items-center justify-between border-t border-[#14110F]/10 pt-3">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#14110F]/60">
+                    Total
+                  </span>
+                  <span className="font-editorial text-xl tabular-nums text-[#C1121F]">
+                    {cartTotalLabel}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label htmlFor={`solutionType-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                  O que você quer pedir
+                </label>
+                <select
+                  id={`solutionType-${source}`}
+                  value={solutionType}
+                  onChange={(e) => setSolutionType(e.target.value)}
+                  className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] focus:border-[#C1121F] focus:outline-none"
+                >
+                  <option value="">Selecione um item do cardápio</option>
+                  {services.map((s) => (
+                    <option key={s.id} value={s.title}>
+                      {s.title}
+                    </option>
+                  ))}
+                  <option value="Pedido combinado / outro item">Pedido combinado / outro item</option>
+                </select>
+              </div>
+            )}
 
             <div>
               <label htmlFor={`approxVal-${source}`} className="block text-xs font-semibold text-[#14110F]">
-                {lockedPrice ? 'Valor do pedido (preço fixo do cardápio)' : 'Valor estimado do pedido'}
+                {cartMode
+                  ? 'Total do pedido (preços fixos do cardápio)'
+                  : lockedPrice
+                    ? 'Valor do pedido (preço fixo do cardápio)'
+                    : 'Valor estimado do pedido'}
               </label>
               <div className="relative">
                 <input
                   id={`approxVal-${source}`}
                   type="text"
-                  value={approximateValue}
-                  readOnly={Boolean(lockedPrice)}
-                  aria-readonly={Boolean(lockedPrice)}
+                  value={cartMode ? cartTotalLabel : approximateValue}
+                  readOnly={cartMode || Boolean(lockedPrice)}
+                  aria-readonly={cartMode || Boolean(lockedPrice)}
                   onChange={(e) =>
-                    lockedPrice ? undefined : setApproximateValue(formatCurrencyBRL(e.target.value))
+                    cartMode || lockedPrice
+                      ? undefined
+                      : setApproximateValue(formatCurrencyBRL(e.target.value))
                   }
                   placeholder="R$ 0,00"
                   className={`mt-1.5 w-full rounded-md border border-[#14110F]/20 px-3.5 py-2.5 text-sm tabular-nums text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none ${
-                    lockedPrice
+                    cartMode || lockedPrice
                       ? 'cursor-not-allowed bg-[#F4F6F8] font-semibold'
                       : 'bg-white'
                   }`}
                 />
-                {lockedPrice && (
+                {(cartMode || lockedPrice) && (
                   <Lock className="pointer-events-none absolute right-3 top-1/2 mt-0.5 h-3.5 w-3.5 -translate-y-1/2 text-[#14110F]/40" />
                 )}
               </div>
-              {lockedPrice && (
+              {cartMode && (
+                <p className="mt-1 text-[10px] leading-snug text-[#14110F]/55">
+                  Soma automática dos itens do seu pedido — não pode ser alterado.
+                </p>
+              )}
+              {!cartMode && lockedPrice && (
                 <p className="mt-1 text-[10px] leading-snug text-[#14110F]/55">
                   Valor definido pela casa para este item — não pode ser alterado.
                 </p>
               )}
-            </div>
-
-            <div className={showDocumentField ? '' : 'sm:col-span-2'}>
-              <label htmlFor={`bestTime-${source}`} className="block text-xs font-semibold text-[#14110F]">
-                Melhor horário para contato
-              </label>
-              <select
-                id={`bestTime-${source}`}
-                value={bestContactTime}
-                onChange={(e) => setBestContactTime(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] focus:border-[#C1121F] focus:outline-none"
-              >
-                <option value="Manhã (09h às 12h)">Manhã (09h às 12h)</option>
-                <option value="Tarde (12h às 18h)">Tarde (12h às 18h)</option>
-                <option value="Qualquer horário comercial">Qualquer horário comercial</option>
-                <option value="Preferência por e-mail">Preferência por e-mail</option>
-              </select>
             </div>
           </>
         )}

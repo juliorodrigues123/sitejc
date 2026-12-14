@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Beef, Flame, Leaf, Wheat } from 'lucide-react';
 import { EditorialImage } from '../components/EditorialImage.tsx';
+import { AddToCartButton } from '../components/AddToCartButton.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useSite } from '../context/SiteContext.tsx';
@@ -125,7 +126,12 @@ export function PersonalSolutionsPage() {
                     </ul>
                   )}
                 </div>
-                <div className="mt-6">
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <AddToCartButton
+                    serviceId={item.id}
+                    title={item.title}
+                    price={item.price}
+                  />
                   <Link
                     to={`/simule?solucao=${encodeURIComponent(item.title)}`}
                     className="inline-flex items-center gap-2 rounded-full bg-[#14110F] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#C1121F]"

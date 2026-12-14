@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Beef, CupSoda, IceCream, Sandwich, Utensils } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.tsx';
+import { AddToCartButton } from '../components/AddToCartButton.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { useSite } from '../context/SiteContext.tsx';
 import { SERVICE_CATEGORIES, type ServiceCategory } from '../shared/types.ts';
@@ -156,13 +157,20 @@ export function SolutionsPage() {
                         <span className="font-editorial text-3xl leading-none tabular-nums text-[#C1121F]">
                           {service.price || 'Consulte'}
                         </span>
-                        <Link
-                          to={`/simule?solucao=${encodeURIComponent(service.title)}`}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#14110F] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#C1121F] whitespace-nowrap"
-                        >
-                          Pedir
-                          <ArrowRight className="h-4 w-4 text-[#F7C331]" />
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <AddToCartButton
+                            serviceId={service.id}
+                            title={service.title}
+                            price={service.price}
+                          />
+                          <Link
+                            to={`/simule?solucao=${encodeURIComponent(service.title)}`}
+                            className="inline-flex items-center gap-2 rounded-full bg-[#14110F] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#C1121F] whitespace-nowrap"
+                          >
+                            Pedir
+                            <ArrowRight className="h-4 w-4 text-[#F7C331]" />
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </Reveal>

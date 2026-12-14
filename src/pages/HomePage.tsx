@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { EditorialImage } from '../components/EditorialImage.tsx';
+import { AddToCartButton } from '../components/AddToCartButton.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useSite } from '../context/SiteContext.tsx';
@@ -165,16 +166,23 @@ export function HomePage() {
                     </ul>
                   )}
 
-                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#14110F]/10 pt-4">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#14110F]/10 pt-4">
                     <span className="font-editorial text-2xl tabular-nums text-[#C1121F]">
                       {service.price || 'Consulte'}
                     </span>
-                    <Link
-                      to={`/simule?solucao=${encodeURIComponent(service.title)}`}
-                      className="rounded-full bg-[#14110F] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#C1121F] whitespace-nowrap"
-                    >
-                      Pedir
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <AddToCartButton
+                        serviceId={service.id}
+                        title={service.title}
+                        price={service.price}
+                      />
+                      <Link
+                        to={`/simule?solucao=${encodeURIComponent(service.title)}`}
+                        className="rounded-full bg-[#14110F] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-[#C1121F] whitespace-nowrap"
+                      >
+                        Pedir
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </Reveal>

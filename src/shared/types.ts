@@ -72,13 +72,20 @@ export interface LeadItem {
   companyName: string;
   solutionType: string;
   approximateValue: string;
-  bestContactTime: string;
   message: string;
   lgpdConsent: boolean;
   status: LeadStatus;
   internalNotes: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Item do carrinho de pedido (cardápio com preço fixo). */
+export interface CartItem {
+  serviceId: string;
+  title: string;
+  price: string;
+  quantity: number;
 }
 
 export interface SiteSettings {

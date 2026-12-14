@@ -23,7 +23,7 @@ export function SimulatePage() {
             Faça seu Pedido
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80">
-            Conte o que você quer pedir e o melhor horário para falarmos. Confirmamos o pedido, o valor e o tempo de preparo pelos canais informados.
+            Monte seu pedido no cardápio (dá para juntar hambúrguer, porção e refrigerante) ou conte aqui o que você quer. Confirmamos o pedido, o valor e o tempo de preparo pelos canais informados.
           </p>
         </div>
       </section>

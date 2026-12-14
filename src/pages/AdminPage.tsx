@@ -320,7 +320,6 @@ export function AdminPage() {
       'Empresa',
       'Solução',
       'Valor Aproximado',
-      'Melhor Horário',
       'Data',
     ];
     const rows = filteredLeads.map((l) =>
@@ -335,7 +334,6 @@ export function AdminPage() {
         l.companyName,
         l.solutionType,
         l.approximateValue,
-        l.bestContactTime,
         new Date(l.createdAt).toLocaleString('pt-BR'),
       ]
         .map((v) => `"${String(v || '').replace(/"/g, '""')}"`)
@@ -853,10 +851,6 @@ export function AdminPage() {
                         <dd className="font-mono font-medium tabular-nums text-[#14110F]">
                           {selectedLead.approximateValue || '—'}
                         </dd>
-                      </div>
-                      <div className="sm:col-span-2">
-                        <dt className="text-[#14110F]/55">Melhor horário</dt>
-                        <dd className="font-medium text-[#14110F]">{selectedLead.bestContactTime || '—'}</dd>
                       </div>
                       {selectedLead.message && (
                         <div className="sm:col-span-2 rounded-md bg-[#F4F6F8] p-3">
