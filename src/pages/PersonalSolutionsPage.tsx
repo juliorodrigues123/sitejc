@@ -5,6 +5,7 @@ import { AddToCartButton } from '../components/AddToCartButton.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useSite } from '../context/SiteContext.tsx';
+import { menuImageFor } from '../lib/menuImages.ts';
 
 export function PersonalSolutionsPage() {
   const { services } = useSite();
@@ -73,7 +74,7 @@ export function PersonalSolutionsPage() {
             <div className="lg:col-span-6">
               <div className="overflow-hidden rounded-2xl border border-white/10">
                 <EditorialImage
-                  src=""
+                  src="/src/assets/images/hero-burger.jpg"
                   alt="Hambúrguer artesanal montado na hora"
                   aspectClassName="aspect-[4/3]"
                   fallbackLabel="Carne 180g na brasa"
@@ -104,6 +105,14 @@ export function PersonalSolutionsPage() {
                 className="flex flex-col justify-between rounded-2xl border border-[#14110F]/10 bg-[#F6F2EA] p-7"
               >
                 <div>
+                  <div className="mb-5 overflow-hidden rounded-xl border border-[#14110F]/10">
+                    <EditorialImage
+                      src={menuImageFor(item.id)}
+                      alt={item.title}
+                      aspectClassName="aspect-[16/10]"
+                      fallbackLabel=""
+                    />
+                  </div>
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="font-editorial text-3xl uppercase leading-none text-[#14110F]">
                       {item.title}

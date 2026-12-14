@@ -41,6 +41,8 @@ export function EditorialImage({
         src={src}
         alt={alt}
         referrerPolicy="no-referrer"
+        loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
         className="h-full w-full object-cover transition-transform duration-300"
       />

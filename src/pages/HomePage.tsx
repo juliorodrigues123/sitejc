@@ -17,6 +17,7 @@ import { AddToCartButton } from '../components/AddToCartButton.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useSite } from '../context/SiteContext.tsx';
+import { menuImageFor } from '../lib/menuImages.ts';
 
 export function HomePage() {
   const { institutional, services, testimonials, settings } = useSite();
@@ -141,7 +142,7 @@ export function HomePage() {
               >
                 <div className="overflow-hidden bg-[#14110F]">
                   <EditorialImage
-                    src=""
+                    src={menuImageFor(service.id)}
                     alt={service.title}
                     aspectClassName="aspect-[4/3]"
                     fallbackLabel={service.title}

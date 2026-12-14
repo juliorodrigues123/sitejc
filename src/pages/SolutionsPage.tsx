@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Beef, CupSoda, IceCream, Sandwich, Utensils } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { AddToCartButton } from '../components/AddToCartButton.tsx';
+import { EditorialImage } from '../components/EditorialImage.tsx';
 import { Reveal } from '../components/Reveal.tsx';
 import { useSite } from '../context/SiteContext.tsx';
+import { menuImageFor } from '../lib/menuImages.ts';
 import { SERVICE_CATEGORIES, type ServiceCategory } from '../shared/types.ts';
 
 function categoryIcon(category: ServiceCategory) {
@@ -121,7 +123,16 @@ export function SolutionsPage() {
                     className="rounded-2xl border border-[#14110F]/10 bg-white p-6 transition-shadow hover:shadow-md sm:p-7"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 flex-1 gap-4">
+                        <div className="w-24 shrink-0 overflow-hidden rounded-xl border border-[#14110F]/10 sm:w-32 lg:w-40">
+                          <EditorialImage
+                            src={menuImageFor(service.id)}
+                            alt={service.title}
+                            aspectClassName="aspect-square"
+                            fallbackLabel=""
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <Icon className="h-4 w-4 shrink-0 text-[#C1121F]" strokeWidth={2} />
                           <span className="text-[11px] font-bold uppercase tracking-wider text-[#C1121F]">
@@ -151,6 +162,7 @@ export function SolutionsPage() {
                         )}
 
                         <p className="mt-3 text-xs text-[#14110F]/55">{service.availabilityNote}</p>
+                        </div>
                       </div>
 
                       <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
