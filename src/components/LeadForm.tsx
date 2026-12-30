@@ -102,6 +102,12 @@ export function LeadForm({
     message: string;
   } | null>(null);
 
+  // Controle de duplicidade do WhatsApp: o site já abre a mensagem sozinho, então
+  // quando o cliente volta do WhatsApp perguntamos se enviou — em vez de oferecer
+  // de novo o botão que reabriria a MESMA mensagem.
+  const [whatsappReturned, setWhatsappReturned] = useState(false);
+  const [whatsappSent, setWhatsappSent] = useState(false);
+
   // Entrega: endereço do cliente (lembrado neste aparelho para o próximo pedido).
   const [savedAddress] = useState<SavedAddress | null>(() => loadSavedAddress());
   const [deliveryType, setDeliveryType] = useState<'retirada' | 'entrega' | ''>(
@@ -144,6 +150,39 @@ export function LeadForm({
       setApproximateValue('');
     }
   }, [solutionType, services]);
+
+  // Ao voltar para a página depois do auto-abrir do WhatsApp (aba trocada ou
+  // volta do app), marcamos a ida: a confirmação passa a perguntar se o cliente
+  // enviou, em vez de mandar reabrir a mesma mensagem.
+  useEffect(() => {
+    if (!protocolResult) return;
+    let wasHidden = false;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        wasHidden = true;
+        return;
+      }
+      if (wasHidden) setWhatsappReturned(true);
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setWhatsappReturned(true);
+    };
+    // Se já confirmou o envio antes (volta/recarrega da tela), mantém o estado.
+    try {
+      if (sessionStorage.getItem(`hz_wa_sent_${protocolResult.protocol}`) === '1') {
+        setWhatsappSent(true);
+        setWhatsappReturned(false);
+      }
+    } catch {
+      // Sem sessionStorage: apenas não persiste a confirmação.
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, [protocolResult]);
 
   const copyToClipboard = async (value: string, id: string) => {
     let copied = false;
@@ -394,7 +433,77 @@ export function LeadForm({
           </span>
         </div>
 
-        {effectiveWhatsappUrl && (
+        {effectiveWhatsappUrl && whatsappSent && (
+          <div className="mt-5 rounded-md border border-[#16A34A]/30 bg-[#16A34A]/10 px-4 py-3 text-sm font-semibold text-[#15803D]">
+            <span className="flex items-center justify-center gap-2">
+              <CheckCircle2 className="h-4 w-4" />
+              Mensagem enviada! A equipe confirma seu pedido pelo WhatsApp.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setWhatsappSent(false);
+                setWhatsappReturned(false);
+                try {
+                  sessionStorage.removeItem(`hz_wa_sent_${protocolResult.protocol}`);
+                } catch {
+                  // Sem sessionStorage: segue sem persistir.
+                }
+                if (effectiveWhatsappUrl) {
+                  try {
+                    window.open(effectiveWhatsappUrl, '_blank', 'noopener,noreferrer');
+                  } catch {
+                    // Bloqueio de popup: o botão grande da confirmação resolve.
+                  }
+                }
+              }}
+              className="mt-2 block w-full text-center text-[11px] font-medium text-[#15803D]/80 underline"
+            >
+              Não enviei — abrir a mensagem de novo
+            </button>
+          </div>
+        )}
+
+        {effectiveWhatsappUrl && !whatsappSent && whatsappReturned && (
+          <div className="mt-5 rounded-md border border-[#F7C331]/60 bg-[#FDF8EE] p-4">
+            <p className="text-sm font-semibold text-[#14110F]">
+              Você já enviou a mensagem no WhatsApp?
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#14110F]/70">
+              Se enviou, é só seguir — o pedido já está registrado com o protocolo acima. Não abra de
+              novo para não duplicar o pedido da equipe.
+            </p>
+            <div className="mt-3 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setWhatsappSent(true);
+                  setWhatsappReturned(false);
+                  try {
+                    sessionStorage.setItem(`hz_wa_sent_${protocolResult.protocol}`, '1');
+                  } catch {
+                    // Sem sessionStorage: apenas não persiste a confirmação.
+                  }
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#16A34A] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#15803D]"
+              >
+                <Check className="h-4 w-4" />
+                Sim, já enviei o pedido
+              </button>
+              <a
+                href={effectiveWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#14110F]/20 px-5 py-2.5 text-xs font-semibold text-[#14110F] transition-colors hover:bg-[#F4F6F8]"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Não enviei — abrir WhatsApp de novo
+              </a>
+            </div>
+          </div>
+        )}
+
+        {effectiveWhatsappUrl && !whatsappSent && !whatsappReturned && (
           <a
             href={effectiveWhatsappUrl}
             target="_blank"
@@ -485,6 +594,8 @@ export function LeadForm({
             setProtocolResult(null);
             setWhatsappUrl(null);
             setOrderMessage(null);
+            setWhatsappReturned(false);
+            setWhatsappSent(false);
             setSubmittedValue('');
             setCopiedId(null);
             setFullName('');
