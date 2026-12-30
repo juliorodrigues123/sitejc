@@ -196,6 +196,8 @@ export async function submitPublicLead(input: {
   companyName: string;
   solutionType: string;
   approximateValue: string;
+  deliveryType: string;
+  address: string;
   message: string;
   lgpdConsent: boolean;
 }): Promise<{ protocol: string; message: string }> {
@@ -212,6 +214,8 @@ export async function submitPublicLead(input: {
     companyName: cleanStr(input.companyName, 120),
     solutionType: cleanStr(input.solutionType, 120),
     approximateValue: cleanStr(input.approximateValue, 40),
+    deliveryType: cleanStr(input.deliveryType, 10),
+    address: cleanStr(input.address, 300),
     message: cleanStr(input.message, 2000),
     lgpdConsent: true as const,
     status: 'novo' as const,
@@ -307,6 +311,8 @@ export async function adminListLeads(): Promise<LeadItem[]> {
           companyName: String(raw.companyName || ''),
           solutionType: String(raw.solutionType || ''),
           approximateValue: String(raw.approximateValue || ''),
+          deliveryType: String(raw.deliveryType || ''),
+          address: String(raw.address || ''),
           message: String(raw.message || ''),
           lgpdConsent: Boolean(raw.lgpdConsent),
           status: (raw.status || 'novo') as LeadStatus,

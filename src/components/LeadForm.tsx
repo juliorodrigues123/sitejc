@@ -13,6 +13,50 @@ import {
 } from '../lib/validation.ts';
 import type { LeadSource } from '../shared/types.ts';
 
+/** Chave do localStorage com o endereço de entrega lembrado neste aparelho. */
+const ADDRESS_STORAGE_KEY = 'hz_delivery_address';
+
+type SavedAddress = {
+  cep: string;
+  street: string;
+  number: string;
+  district: string;
+  complement: string;
+  reference: string;
+};
+
+function loadSavedAddress(): SavedAddress | null {
+  try {
+    const raw = localStorage.getItem(ADDRESS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedAddress>;
+    return {
+      cep: String(parsed.cep || ''),
+      street: String(parsed.street || ''),
+      number: String(parsed.number || ''),
+      district: String(parsed.district || ''),
+      complement: String(parsed.complement || ''),
+      reference: String(parsed.reference || ''),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Monta uma única linha de endereço a partir dos campos do cliente. */
+function buildAddressLine(a: SavedAddress): string {
+  const streetPart = [a.street.trim(), a.number.trim()].filter(Boolean).join(', ');
+  const core = [streetPart, a.district.trim()].filter(Boolean).join(' - ');
+  const extras = [
+    a.complement.trim(),
+    a.reference.trim() ? `Ref.: ${a.reference.trim()}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const cep = a.cep.trim() ? `CEP ${a.cep.trim()}` : '';
+  return [core, extras, cep].filter(Boolean).join(' · ');
+}
+
 interface LeadFormProps {
   source: LeadSource;
   initialSolution?: string;
@@ -57,6 +101,18 @@ export function LeadForm({
     protocol: string;
     message: string;
   } | null>(null);
+
+  // Entrega: endereço do cliente (lembrado neste aparelho para o próximo pedido).
+  const [savedAddress] = useState<SavedAddress | null>(() => loadSavedAddress());
+  const [deliveryType, setDeliveryType] = useState<'retirada' | 'entrega' | ''>(
+    savedAddress ? 'entrega' : '',
+  );
+  const [addrCep, setAddrCep] = useState(savedAddress?.cep ?? '');
+  const [addrStreet, setAddrStreet] = useState(savedAddress?.street ?? '');
+  const [addrNumber, setAddrNumber] = useState(savedAddress?.number ?? '');
+  const [addrDistrict, setAddrDistrict] = useState(savedAddress?.district ?? '');
+  const [addrComplement, setAddrComplement] = useState(savedAddress?.complement ?? '');
+  const [addrReference, setAddrReference] = useState(savedAddress?.reference ?? '');
 
   // Preço fixo do cardápio: vem do item escolhido e não pode ser editado pelo cliente.
   const selectedService = services.find((s) => s.title === solutionType);
@@ -180,6 +236,23 @@ export function LeadForm({
       return;
     }
 
+    // Entrega: rua, número e bairro são obrigatórios para a mensagem do pedido.
+    const wantsDelivery = showSimulationFields && deliveryType === 'entrega';
+    const addressLine = wantsDelivery
+      ? buildAddressLine({
+          cep: addrCep,
+          street: addrStreet,
+          number: addrNumber,
+          district: addrDistrict,
+          complement: addrComplement,
+          reference: addrReference,
+        })
+      : '';
+    if (wantsDelivery && (!addrStreet.trim() || !addrNumber.trim() || !addrDistrict.trim())) {
+      setError('Para entrega, informe rua, número e bairro do endereço.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await submitPublicLead({
@@ -191,12 +264,33 @@ export function LeadForm({
         companyName: showCompanyField ? companyName.trim() : '',
         solutionType: effectiveSolution,
         approximateValue: showSimulationFields ? effectiveValue : '',
+        deliveryType: showSimulationFields ? deliveryType : '',
+        address: addressLine,
         message: message.trim(),
         lgpdConsent: true,
       });
 
       setProtocolResult(res);
       setSubmittedValue(showSimulationFields ? effectiveValue : '');
+
+      // Lembra o endereço neste aparelho para o próximo pedido (nada sai daqui).
+      if (wantsDelivery) {
+        try {
+          localStorage.setItem(
+            ADDRESS_STORAGE_KEY,
+            JSON.stringify({
+              cep: addrCep.trim(),
+              street: addrStreet.trim(),
+              number: addrNumber.trim(),
+              district: addrDistrict.trim(),
+              complement: addrComplement.trim(),
+              reference: addrReference.trim(),
+            }),
+          );
+        } catch {
+          // Sem localStorage disponível: apenas não guarda o endereço.
+        }
+      }
 
       // Vai direto para o WhatsApp com o pedido formatado (o botão abaixo cobre
       // o caso de o navegador bloquear a abertura automática). A mensagem fica
@@ -228,6 +322,11 @@ export function LeadForm({
               `Nome: ${fullName.trim()}`,
               `Telefone: ${phone.trim()}`,
             ];
+        if (deliveryType === 'entrega' && addressLine) {
+          orderLines.push(`Endereço da entrega: ${addressLine}`);
+        } else if (deliveryType === 'retirada') {
+          orderLines.push('Retirada no local');
+        }
         if (message.trim()) orderLines.push(`Observações: ${message.trim()}`);
         const text = orderLines.join('\n');
         setOrderMessage(text);
@@ -431,6 +530,147 @@ export function LeadForm({
       )}
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {showSimulationFields && (
+          <div className="sm:col-span-2 rounded-lg border border-[#14110F]/10 bg-[#FDF8EE] p-4">
+            <p className="text-xs font-semibold text-[#14110F]">
+              Como você quer receber o pedido? *
+            </p>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <label
+                className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2.5 text-sm transition ${
+                  deliveryType === 'retirada'
+                    ? 'border-[#C1121F] bg-[#C1121F]/5 font-semibold text-[#14110F]'
+                    : 'border-[#14110F]/15 bg-white text-[#14110F]/70 hover:border-[#14110F]/30'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={`delivery-${source}`}
+                  value="retirada"
+                  checked={deliveryType === 'retirada'}
+                  onChange={() => setDeliveryType('retirada')}
+                  className="h-4 w-4 border-[#14110F]/30 text-[#C1121F] focus:ring-[#F7C331]"
+                />
+                Retirada no local
+              </label>
+              <label
+                className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2.5 text-sm transition ${
+                  deliveryType === 'entrega'
+                    ? 'border-[#C1121F] bg-[#C1121F]/5 font-semibold text-[#14110F]'
+                    : 'border-[#14110F]/15 bg-white text-[#14110F]/70 hover:border-[#14110F]/30'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={`delivery-${source}`}
+                  value="entrega"
+                  checked={deliveryType === 'entrega'}
+                  onChange={() => setDeliveryType('entrega')}
+                  className="h-4 w-4 border-[#14110F]/30 text-[#C1121F] focus:ring-[#F7C331]"
+                />
+                Entrega no endereço
+              </label>
+            </div>
+
+            {deliveryType === 'entrega' && (
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-6">
+                <div className="sm:col-span-2">
+                  <label htmlFor={`addrCep-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                    CEP
+                  </label>
+                  <input
+                    id={`addrCep-${source}`}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    value={addrCep}
+                    onChange={(e) => setAddrCep(e.target.value)}
+                    placeholder="00000-000"
+                    className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <label htmlFor={`addrStreet-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                    Rua *
+                  </label>
+                  <input
+                    id={`addrStreet-${source}`}
+                    type="text"
+                    autoComplete="address-line1"
+                    required
+                    value={addrStreet}
+                    onChange={(e) => setAddrStreet(e.target.value)}
+                    placeholder="Nome da rua"
+                    className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-1">
+                  <label htmlFor={`addrNumber-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                    Número *
+                  </label>
+                  <input
+                    id={`addrNumber-${source}`}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="address-line2"
+                    required
+                    value={addrNumber}
+                    onChange={(e) => setAddrNumber(e.target.value)}
+                    placeholder="Nº"
+                    className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-3">
+                  <label htmlFor={`addrDistrict-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                    Bairro *
+                  </label>
+                  <input
+                    id={`addrDistrict-${source}`}
+                    type="text"
+                    autoComplete="address-level3"
+                    required
+                    value={addrDistrict}
+                    onChange={(e) => setAddrDistrict(e.target.value)}
+                    placeholder="Bairro"
+                    className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor={`addrComplement-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                    Complemento
+                  </label>
+                  <input
+                    id={`addrComplement-${source}`}
+                    type="text"
+                    autoComplete="address-line2"
+                    value={addrComplement}
+                    onChange={(e) => setAddrComplement(e.target.value)}
+                    placeholder="Apto, bloco…"
+                    className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <label htmlFor={`addrReference-${source}`} className="block text-xs font-semibold text-[#14110F]">
+                    Ponto de referência
+                  </label>
+                  <input
+                    id={`addrReference-${source}`}
+                    type="text"
+                    value={addrReference}
+                    onChange={(e) => setAddrReference(e.target.value)}
+                    placeholder="Ex.: portão azul, perto do mercado"
+                    className="mt-1.5 w-full rounded-md border border-[#14110F]/20 bg-white px-3.5 py-2.5 text-sm text-[#14110F] placeholder:text-[#14110F]/40 focus:border-[#C1121F] focus:outline-none"
+                  />
+                </div>
+                <p className="sm:col-span-6 text-[11px] leading-relaxed text-[#14110F]/55">
+                  A taxa de entrega é combinada direto no WhatsApp. Guardamos este endereço apenas
+                  neste aparelho para facilitar o seu próximo pedido.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="sm:col-span-2">
           <label htmlFor={`fullName-${source}`} className="block text-xs font-semibold text-[#14110F]">
             Nome completo *

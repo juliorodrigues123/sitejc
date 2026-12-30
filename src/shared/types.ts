@@ -72,6 +72,10 @@ export interface LeadItem {
   companyName: string;
   solutionType: string;
   approximateValue: string;
+  /** 'entrega' | 'retirada' | '' (lead antigo sem o campo) */
+  deliveryType: string;
+  /** Endereço montado do cliente (só quando deliveryType = 'entrega'). */
+  address: string;
   message: string;
   lgpdConsent: boolean;
   status: LeadStatus;

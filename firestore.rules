@@ -43,13 +43,13 @@ service cloud.firestore {
       return data.keys().hasAll([
           'protocol', 'source', 'fullName', 'phone', 'email',
           'cpfCnpj', 'companyName', 'solutionType', 'approximateValue',
-          'message', 'lgpdConsent', 'status',
+          'deliveryType', 'address', 'message', 'lgpdConsent', 'status',
           'internalNotes', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
           'protocol', 'source', 'fullName', 'phone', 'email',
           'cpfCnpj', 'companyName', 'solutionType', 'approximateValue',
-          'message', 'lgpdConsent', 'status',
+          'deliveryType', 'address', 'message', 'lgpdConsent', 'status',
           'internalNotes', 'createdAt', 'updatedAt'
         ]) &&
         data.protocol is string && data.protocol.size() >= 4 && data.protocol.size() <= 40 &&
@@ -61,6 +61,8 @@ service cloud.firestore {
         data.companyName is string && data.companyName.size() <= 120 &&
         data.solutionType is string && data.solutionType.size() <= 120 &&
         data.approximateValue is string && data.approximateValue.size() <= 40 &&
+        data.deliveryType is string && data.deliveryType.size() <= 10 &&
+        data.address is string && data.address.size() <= 300 &&
         data.message is string && data.message.size() <= 2000 &&
         data.lgpdConsent == true &&
         data.status in ['novo', 'em_atendimento', 'concluido', 'arquivado'] &&

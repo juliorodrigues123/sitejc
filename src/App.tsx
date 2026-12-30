@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { Layout } from './components/Layout.tsx';
@@ -35,8 +35,13 @@ const ContactPage = lazy(() =>
 );
 const LegalPages = lazy(() =>
   import('./pages/LegalPages.tsx').then((m) => ({ default: m.LegalPagesPage })),
-);const AdminPage = lazy(() =>
+);
+
+const AdminPage = lazy(() =>
   import('./pages/AdminPage.tsx').then((m) => ({ default: m.AdminPage })),
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage.tsx').then((m) => ({ default: m.NotFoundPage })),
 );
 
 function ScrollToTop() {
@@ -88,7 +93,7 @@ function AnimatedRoutes() {
         <Route path="/privacidade" element={<LegalPages />} />
         <Route path="/termos" element={<LegalPages />} />
         <Route path="/admin" element={<AdminPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </motion.div>
   );

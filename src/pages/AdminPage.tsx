@@ -320,6 +320,8 @@ export function AdminPage() {
       'Empresa',
       'Solução',
       'Valor Aproximado',
+      'Entrega',
+      'Endereço',
       'Data',
     ];
     const rows = filteredLeads.map((l) =>
@@ -334,6 +336,12 @@ export function AdminPage() {
         l.companyName,
         l.solutionType,
         l.approximateValue,
+        l.deliveryType === 'entrega'
+          ? 'Entrega'
+          : l.deliveryType === 'retirada'
+            ? 'Retirada'
+            : '',
+        l.address,
         new Date(l.createdAt).toLocaleString('pt-BR'),
       ]
         .map((v) => `"${String(v || '').replace(/"/g, '""')}"`)
@@ -852,6 +860,20 @@ export function AdminPage() {
                           {selectedLead.approximateValue || '—'}
                         </dd>
                       </div>
+                      {selectedLead.deliveryType && (
+                        <div>
+                          <dt className="text-[#14110F]/55">Recebimento</dt>
+                          <dd className="font-medium text-[#14110F]">
+                            {selectedLead.deliveryType === 'entrega' ? 'Entrega' : 'Retirada no local'}
+                          </dd>
+                        </div>
+                      )}
+                      {selectedLead.address && (
+                        <div className="sm:col-span-2">
+                          <dt className="text-[#14110F]/55">Endereço da entrega</dt>
+                          <dd className="text-[#14110F]">{selectedLead.address}</dd>
+                        </div>
+                      )}
                       {selectedLead.message && (
                         <div className="sm:col-span-2 rounded-md bg-[#F4F6F8] p-3">
                           <dt className="text-[#14110F]/55 mb-1">Mensagem do cliente</dt>
